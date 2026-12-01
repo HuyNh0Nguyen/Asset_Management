@@ -82,6 +82,51 @@
   width: 100%;
 }
 
+// ---------- mũi tên sắp xếp (matSort) ----------
+// Material chỉ hiện mũi tên khi hover - iPad / điện thoại không có hover.
+// Luôn hiện: cột chưa sắp xếp -> icon ↕ nhạt; cột đang sắp xếp -> mũi tên ↑ / ↓ màu chính
+$sort-unsorted-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath d='M480-120 300-300l58-58 122 122 122-122 58 58-180 180ZM358-598l-58-58 180-180 180 180-58 58-122-122-122 122Z'/%3E%3C/svg%3E");
+
+// Selector dài hơn rule hover / focus của Material (opacity 0.54) để thắng mà không cần !important
+.data-table .mat-sort-header .mat-sort-header-container .mat-sort-header-arrow {
+  opacity: 1;
+  color: var(--app-text-muted);
+}
+
+.data-table .mat-sort-header:hover .mat-sort-header-container .mat-sort-header-arrow {
+  color: var(--app-text);
+}
+
+// Chưa sắp xếp: giấu mũi tên đơn, vẽ icon ↕ thay thế
+.data-table .mat-sort-header-container:not(.mat-sort-header-sorted) .mat-sort-header-arrow {
+  transform: none;
+
+  svg {
+    visibility: hidden;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    background-color: currentColor;
+    mask: $sort-unsorted-icon center / contain no-repeat;
+  }
+}
+
+// Đang sắp xếp: nhãn cột và mũi tên cùng màu chính (kể cả khi hover)
+.data-table .mat-sort-header-container.mat-sort-header-sorted {
+  color: var(--app-primary);
+}
+
+.data-table .mat-sort-header .mat-sort-header-container.mat-sort-header-sorted .mat-sort-header-arrow {
+  color: var(--app-primary);
+}
+
 .cell-code {
   font-family: ui-monospace, 'Roboto Mono', monospace;
   white-space: nowrap;
