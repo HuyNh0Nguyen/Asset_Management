@@ -33,8 +33,11 @@ public enum ErrorCode {
     RANK_CODE_DUPLICATE(HttpStatus.CONFLICT, "Rank code already exists"),
     RANK_SENIORITY_DUPLICATE(HttpStatus.CONFLICT, "Rank seniority already used"),
     USERNAME_DUPLICATE(HttpStatus.CONFLICT, "Username already exists"),
-    EMAIL_DUPLICATE(HttpStatus.CONFLICT, "Email alreadt used by another account"),
+    EMAIL_DUPLICATE(HttpStatus.CONFLICT, "Email already used by another account"),
     ROLE_CODE_DUPLICATE(HttpStatus.CONFLICT, "Role code already exists"),
+    ASSET_TYPE_CODE_DUPLICATE(HttpStatus.CONFLICT, "Asset type code already exists"),
+    ATTRIBUTE_CODE_DUPLICATE(HttpStatus.CONFLICT, "Attribute code already exists in the asset type"),
+    SUPPLIER_CODE_DUPLICATE(HttpStatus.CONFLICT, "Supplier code already exists"),
 
     // 422
     FILE_TOO_LARGE(HttpStatus.UNPROCESSABLE_CONTENT, "File exceeds the maximum allowed size"),
@@ -62,6 +65,14 @@ public enum ErrorCode {
     ROLE_PERMISSION_ADMIN_ONLY(HttpStatus.UNPROCESSABLE_CONTENT, "Permission is reserved for the system role"),
     ROLE_IN_USE(HttpStatus.UNPROCESSABLE_CONTENT, "Role is still in use"),
     IMAGE_DIMENSIONS_TOO_LARGE(HttpStatus.UNPROCESSABLE_CONTENT, "Image pixel count exceeds the allowed limit"),
+    ASSET_TYPE_TRACKING_MODE_LOCKED(HttpStatus.UNPROCESSABLE_CONTENT, "Asset type already has assets or batches; tracking mode is locked"),
+    ASSET_TYPE_IN_USE(HttpStatus.UNPROCESSABLE_CONTENT, "Asset type is still referenced"),
+    ASSET_TYPE_INACTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "Asset type is inactive"),
+    ASSET_TYPE_TRACKING_MODE_MISMATCH(HttpStatus.UNPROCESSABLE_CONTENT, "Asset type tracking mode does not match"),
+    ATTRIBUTE_TYPE_CHANGE_BLOCKED(HttpStatus.UNPROCESSABLE_CONTENT, "Attribute already has values; data type cannot change"),
+    ATTRIBUTE_OPTION_IN_USE(HttpStatus.UNPROCESSABLE_CONTENT, "Option is still used by assets or batches"),
+    SUPPLIER_IN_USE(HttpStatus.UNPROCESSABLE_CONTENT, "Supplier is still referenced"),
+    SUPPLIER_INACTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "Supplier is inactive"),
 
     // 5xx
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error"),

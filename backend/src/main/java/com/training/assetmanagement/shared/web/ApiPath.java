@@ -17,6 +17,7 @@ public final class ApiPath {
     public static final String ROLES = API + "/roles";
     public static final String PERMISSIONS = API + "/permissions";
     public static final String ASSET_TYPES = API + "/asset-types";
+    public static final String SUPPLIERS = API + "/suppliers";
     public static final String NOTIFICATIONS = API + "/notifications";
     public static final String DEV = API + "/dev";
     public static final String DEV_STORAGE_PROBES = DEV + "/storage/probes";
@@ -30,6 +31,12 @@ public final class ApiPath {
 
     // Danh mục
     public static final String ASSET_TYPE_ATTRIBUTES = "/{assetTypeId}/attributes";
+    public static final String ASSET_TYPE_ATTRIBUTE = ASSET_TYPE_ATTRIBUTES + "/{attributeId}";
+    public static final String ASSET_TYPE_ATTRIBUTE_USAGE = ASSET_TYPE_ATTRIBUTE + "/usage";
+    public static final String ASSET_TYPE_ATTRIBUTE_DEACTIVATE = ASSET_TYPE_ATTRIBUTE + "/deactivate";
+    public static final String ASSET_TYPE_ATTRIBUTE_REACTIVATE = ASSET_TYPE_ATTRIBUTE + "/reactivate";
+    // Danh sách rút gọn cho bộ chọn
+    public static final String OPTIONS = "/options";
 
     // Công cụ dev
     public static final String PROBE_URL = "/{probeId}/url";

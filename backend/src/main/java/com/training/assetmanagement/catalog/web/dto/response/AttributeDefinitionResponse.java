@@ -1,6 +1,7 @@
 package com.training.assetmanagement.catalog.web.dto.response;
 
 import com.training.assetmanagement.catalog.domain.AttributeDataType;
+import com.training.assetmanagement.catalog.domain.AttributeDefinitionAction;
 import com.training.assetmanagement.catalog.domain.CatalogStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -20,6 +21,7 @@ public record AttributeDefinitionResponse(
     @Schema(requiredMode = REQUIRED) List<AttributeOptionResponse> options,
     @Schema(requiredMode = REQUIRED) boolean deadlineTracked,
     @Schema(requiredMode = REQUIRED) int displayOrder,
-    @Schema(requiredMode = REQUIRED) CatalogStatus status
+    @Schema(requiredMode = REQUIRED) CatalogStatus status,
+    @Schema(requiredMode = REQUIRED) List<AttributeDefinitionAction> allowedActions
 ) {
 }

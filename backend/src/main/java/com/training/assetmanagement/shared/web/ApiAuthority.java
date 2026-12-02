@@ -9,6 +9,7 @@ public final class ApiAuthority {
     public static final String ORG_OR_USER_MANAGE = "hasAnyAuthority('ORG_MANAGE', 'USER_MANAGE')";
     public static final String ROLE_MANAGE = "hasAuthority('ROLE_MANAGE')";
     public static final String ROLE_OR_USER_MANAGE = "hasAnyAuthority('ROLE_MANAGE', 'USER_MANAGE')";
+    public static final String CATALOG_MANAGE = "hasAuthority('CATALOG_MANAGE')";
 
     private ApiAuthority() {}
 }
