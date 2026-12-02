@@ -1,6 +1,7 @@
 package com.training.assetmanagement.user.repository;
 
 import com.training.assetmanagement.organization.domain.OrgTree;
+import com.training.assetmanagement.shared.persistence.LikePatterns;
 import com.training.assetmanagement.user.domain.User;
 import com.training.assetmanagement.user.domain.UserAttribute;
 import com.training.assetmanagement.user.domain.UserFilter;
@@ -14,8 +15,6 @@ import java.util.*;
 // Bộ lọc danh sách người dùng - kết hợp AND với viewSpec(USER_MANAGE)
 public final class UserSpecifications {
 
-    private static final char LIKE_ESCAPE = '\\';
-
     public static Specification<User> hasId(UUID id) {
         return (root, query, cb) -> cb.equal(root.get(UserAttribute.ID.getPath()), id);
     }
@@ -26,11 +25,11 @@ public final class UserSpecifications {
             List<Predicate> all = new ArrayList<>();
             if (filter.q() != null && !filter.q().isBlank()) {
                 // Collation _ci: LIKE không phân biệt hoa thường, dấu
-                String pattern = "%" + escapeLike(filter.q().trim()) + "%";
+                String pattern = LikePatterns.contains(filter.q());
                 all.add(cb.or(
-                    cb.like(root.get(UserAttribute.USERNAME.getPath()), pattern, LIKE_ESCAPE),
-                    cb.like(root.get(UserAttribute.FULL_NAME.getPath()), pattern, LIKE_ESCAPE),
-                    cb.like(root.get(UserAttribute.EMAIL.getPath()), pattern, LIKE_ESCAPE)
+                    cb.like(root.get(UserAttribute.USERNAME.getPath()), pattern, LikePatterns.ESCAPE),
+                    cb.like(root.get(UserAttribute.FULL_NAME.getPath()), pattern, LikePatterns.ESCAPE),
+                    cb.like(root.get(UserAttribute.EMAIL.getPath()), pattern, LikePatterns.ESCAPE)
                 ));
             }
             if (filter.orgUnitId() != null) {
@@ -50,10 +49,6 @@ public final class UserSpecifications {
     // Tập rỗng -> không dòng nào; không bao giờ sinh IN ()
     private static Predicate in(CriteriaBuilder cb, Path<UUID> path, Collection<UUID> values) {
         return values.isEmpty() ? cb.disjunction() : path.in(values);
-    }
-
-    private static String escapeLike(String text) {
-        return text.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_");
     }
 
     private UserSpecifications() {}
