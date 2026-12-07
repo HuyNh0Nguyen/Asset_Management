@@ -8,6 +8,8 @@ export const MENU_ITEMS: MenuItem[] = [
     { label: 'Phân quyền', icon: 'admin_panel_settings', url: AppUrl.ROLES, permission: Permission.ROLE_MANAGE },
     { label: 'Cơ cấu tổ chức', icon: 'account_tree', url: AppUrl.ORG_UNITS, permission: Permission.ORG_MANAGE },
     { label: 'Cấp bậc', icon: 'military_tech', url: AppUrl.RANKS, permission: Permission.ORG_MANAGE },
+    { label: 'Loại tài sản', icon: 'category', url: AppUrl.ASSET_TYPES, permission: Permission.CATALOG_MANAGE },
+    { label: 'Nhà cung cấp', icon: 'local_shipping', url: AppUrl.SUPPLIERS, permission: Permission.CATALOG_MANAGE },
     { label: 'Thử ảnh & email', icon: 'science', url: AppUrl.PROBES },
     { label: 'Thử form thuộc tính', icon: 'dynamic_form', url: AppUrl.ATTRIBUTE_FORM },
 ];

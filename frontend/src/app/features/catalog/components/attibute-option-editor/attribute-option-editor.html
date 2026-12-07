@@ -1,0 +1,67 @@
+<div class="option-editor" [class.option-editor-invalid]="invalid()">
+  <div class="option-editor-header">
+    <span class="option-editor-title">Lựa chọn ({{ options().length }}/{{ maxCount }})</span>
+    <button mat-stroked-button type="button" [disabled]="options().length >= maxCount" (click)="add()">
+      <mat-icon>add</mat-icon>
+      Thêm lựa chọn
+    </button>
+  </div>
+  <p class="page-hint">{{ message.OPTION_EDITOR_HINT }}</p>
+
+  @for (group of options().controls; track group; let index = $index; let first = $first; let last = $last) {
+    <div class="option-row" [formGroup]="group">
+      <div class="option-order">
+        <button mat-icon-button type="button" aria-label="Chuyển lên" [disabled]="first" (click)="move(index, -1)">
+          <mat-icon>arrow_upward</mat-icon>
+        </button>
+        <button mat-icon-button type="button" aria-label="Chuyển xuống" [disabled]="last" (click)="move(index, 1)">
+          <mat-icon>arrow_downward</mat-icon>
+        </button>
+      </div>
+
+      <div class="option-code">
+        @if (group.controls.persisted.value) {
+          <div class="option-code-fixed">
+            <span class="cell-code">{{ group.controls.code.value }}</span>
+            @if (usageOf(group); as usage) {
+              @if (usage.count > 0) {
+                <app-status-chip [label]="usageLabel(usage.count)" [tone]="infoTone" />
+              }
+            }
+          </div>
+        } @else {
+          <mat-form-field appearance="outline">
+            <mat-label>Mã</mat-label>
+            <input matInput formControlName="code" autocomplete="off" [maxlength]="codeMaxLength"
+                   (input)="upperCaseCode(group)" />
+            @if (group.controls.code.hasError('required')) {
+              <mat-error>Nhập mã</mat-error>
+            } @else {
+              <mat-error>Chữ in hoa, số, gạch dưới</mat-error>
+            }
+          </mat-form-field>
+        }
+      </div>
+
+      <mat-form-field appearance="outline" class="option-label">
+        <mat-label>Nhãn</mat-label>
+        <input matInput formControlName="label" autocomplete="off" [maxlength]="labelMaxLength" />
+        <mat-error>Nhập nhãn</mat-error>
+      </mat-form-field>
+
+      <div class="option-remove">
+        <!-- span bọc nút để tooltip vẫn hiện khi nút bị khóa -->
+        <span [matTooltip]="removeTooltip(group)">
+          <button mat-icon-button type="button" aria-label="Bỏ lựa chọn" [disabled]="!canRemove(group)"
+                  (click)="remove(index)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </span>
+      </div>
+    </div>
+  }
+
+  @if (options().hasError(errorKey.DUPLICATE_CODES)) {
+    <p class="field-error">{{ message.OPTION_CODES_DUPLICATE }}</p>
+  }
+</div>

@@ -1,0 +1,117 @@
+<h2 mat-dialog-title>{{ isCreate ? 'Thêm thuộc tính' : 'Sửa thuộc tính' }}</h2>
+
+<mat-dialog-content>
+  @if (alert()) {
+    <p class="dialog-alert dialog-alert-text">{{ alert() }}</p>
+  }
+
+  <form id="attributeForm" class="dialog-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="attribute-dialog-grid">
+      <mat-form-field appearance="outline">
+        <mat-label>Nhãn</mat-label>
+        <input matInput formControlName="label" autocomplete="off" [maxlength]="labelMaxLength" (input)="onLabelInput()" />
+        @if (form.controls.label.hasError('required')) {
+          <mat-error>Vui lòng nhập nhãn</mat-error>
+        } @else {
+          <mat-error>Nhãn không hợp lệ</mat-error>
+        }
+      </mat-form-field>
+
+      @if (isCreate) {
+        <mat-form-field appearance="outline">
+          <mat-label>Mã thuộc tính</mat-label>
+          <input matInput formControlName="code" autocomplete="off" [maxlength]="codeMaxLength" />
+          <mat-hint>{{ message.ATTRIBUTE_CODE_HINT }}</mat-hint>
+          @if (form.controls.code.hasError('required')) {
+            <mat-error>Vui lòng nhập mã thuộc tính</mat-error>
+          } @else if (form.controls.code.hasError(errorKey.DUPLICATE)) {
+            <mat-error>{{ codeDuplicateMessage }}</mat-error>
+          } @else {
+            <mat-error>{{ message.ATTRIBUTE_CODE_HINT }}</mat-error>
+          }
+        </mat-form-field>
+      } @else {
+        <dl class="dialog-readonly">
+          <dt>Mã thuộc tính</dt>
+          <dd class="cell-code">{{ definition?.code }}</dd>
+        </dl>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Kiểu dữ liệu</mat-label>
+        <mat-select formControlName="dataType">
+          @for (type of dataTypes; track type) {
+            <mat-option [value]="type">{{ dataTypeLabels[type] }}</mat-option>
+          }
+        </mat-select>
+        @if (usageLoading()) {
+          <mat-hint>{{ message.USAGE_LOADING }}</mat-hint>
+        }
+        <mat-error>Kiểu dữ liệu không hợp lệ</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Thứ tự hiển thị</mat-label>
+        <input matInput type="number" inputmode="numeric" min="0" step="1" formControlName="displayOrder" />
+        <mat-hint>Số nhỏ hiện trước</mat-hint>
+        @if (form.controls.displayOrder.hasError('required')) {
+          <mat-error>Vui lòng nhập thứ tự hiển thị</mat-error>
+        } @else {
+          <mat-error>Thứ tự là số nguyên không âm</mat-error>
+        }
+      </mat-form-field>
+
+      @if (dataType() === DataType.NUMBER) {
+        <mat-form-field appearance="outline">
+          <mat-label>Đơn vị đo</mat-label>
+          <input matInput formControlName="measureUnit" autocomplete="off" [maxlength]="measureUnitMaxLength" />
+          <mat-hint>VD GB, inch, lumen</mat-hint>
+          <mat-error>Đơn vị đo tối đa {{ measureUnitMaxLength }} ký tự</mat-error>
+        </mat-form-field>
+      }
+    </div>
+
+    @if (usageLoading()) {
+      <div class="dialog-loading">
+        <mat-progress-spinner mode="indeterminate" diameter="20" />
+        <span>{{ message.USAGE_LOADING }}</span>
+      </div>
+    }
+
+    @if (typeLockReason(); as reason) {
+      <p class="dialog-note">{{ reason }}</p>
+      <app-blocker-list [groups]="blockerGroups()" [inactiveLabel]="message.DISPOSED_LABEL" />
+    }
+
+    <div class="attribute-dialog-checks">
+      <mat-checkbox formControlName="required">Bắt buộc nhập</mat-checkbox>
+      @if (dataType() === DataType.DATE) {
+        <mat-checkbox formControlName="deadlineTracked">Theo dõi hạn</mat-checkbox>
+      }
+    </div>
+    @if (showRequiredHint()) {
+      <p class="dialog-note">{{ message.REQUIRED_ON_USED_TYPE_HINT }}</p>
+    }
+    @if (dataType() === DataType.DATE) {
+      <p class="dialog-note">{{ message.DEADLINE_TRACKED_HINT }}</p>
+    }
+
+    @if (dataType() === DataType.SELECT) {
+      <app-attribute-option-editor
+        [options]="form.controls.options"
+        [usage]="optionUsage()"
+        [invalid]="(form.touched && form.hasError(optionErrorKey.OPTIONS_REQUIRED)) || form.controls.options.hasError(errorKey.SERVER)"
+        (removed)="onOptionRemoved($event)" />
+      @if (form.touched && form.hasError(optionErrorKey.OPTIONS_REQUIRED)) {
+        <p class="field-error">{{ message.OPTIONS_REQUIRED }}</p>
+      }
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Hủy</button>
+  <button mat-flat-button type="submit" form="attributeForm" [disabled]="submitting() || usageLoading()">
+    {{ submitting() ? 'Đang lưu...' : (isCreate ? 'Thêm' : 'Lưu') }}
+  </button>
+</mat-dialog-actions>

@@ -126,6 +126,12 @@ app-blocker-list {
   --mat-button-filled-label-text-color: #ffffff;
 }
 
+// Nút viền cho thao tác nguy hiểm (thanh nút đầu trang)
+.button-danger-outline {
+  --mat-button-outlined-label-text-color: var(--app-error);
+  --mat-button-outlined-outline-color: color-mix(in srgb, var(--app-error) 40%, transparent);
+}
+
 .menu-item-danger,
 .icon-danger {
   color: var(--app-error);

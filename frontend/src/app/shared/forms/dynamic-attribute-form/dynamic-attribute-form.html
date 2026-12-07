@@ -46,7 +46,8 @@
                 <input matInput type="date" [formControl]="control" [required]="definition.required" />
               }
               @default {
-                <input matInput type="text" [formControl]="control" [required]="definition.required" />
+                <input matInput type="text" [formControl]="control" [required]="definition.required"
+                       [maxlength]="textMaxLength" />
               }
             }
             @if (definition.measureUnit) {
@@ -54,8 +55,12 @@
             }
             @if (control.hasError('required')) {
               <mat-error>Vui lòng nhập {{ definition.label }}</mat-error>
-            } @else if (control.hasError('number')) {
+            } @else if (control.hasError(ErrorKey.NUMBER)) {
               <mat-error>{{ definition.label }} phải là số</mat-error>
+            } @else if (control.hasError(ErrorKey.MAX_LENGTH)) {
+              <mat-error>{{ definition.label }} tối đa {{ textMaxLength }} ký tự</mat-error>
+            } @else if (control.hasError(ErrorKey.SERVER)) {
+              <mat-error>{{ definition.label }} không hợp lệ</mat-error>
             }
           </mat-form-field>
         }

@@ -1,0 +1,263 @@
+// Màn hình Danh mục: loại tài sản, thuộc tính, nhà cung cấp
+
+// ---------- ô trong bảng ----------
+.row-clickable {
+  cursor: pointer;
+}
+
+.row-clickable:hover .mat-mdc-cell {
+  background: var(--app-primary-soft);
+}
+
+.cell-primary {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.cell-sub {
+  display: block;
+  font: var(--mat-sys-body-small);
+  color: var(--app-text-muted);
+}
+
+.cell-muted {
+  color: var(--app-text-muted);
+}
+
+.cell-icon {
+  color: var(--app-info);
+  vertical-align: middle;
+}
+
+// Dấu * của thuộc tính bắt buộc (dùng chung với dynamic-attribute-form)
+.attribute-required {
+  color: var(--app-error);
+}
+
+// ---------- đầu trang chi tiết ----------
+.catalog-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.catalog-heading-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.catalog-heading-code {
+  font: var(--mat-sys-body-small);
+  color: var(--app-text-muted);
+}
+
+.catalog-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+
+  dt {
+    font: var(--mat-sys-body-small);
+    color: var(--app-text-muted);
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+.catalog-summary-wide {
+  grid-column: 1 / -1;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+// Khung "Xem trước form nhập" - phẳng như page-card
+.catalog-preview.mat-expansion-panel {
+  margin-bottom: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+  box-shadow: none;
+}
+
+// ---------- hộp thoại loại tài sản ----------
+.field-label {
+  margin: 0 0 4px;
+  font: var(--mat-sys-body-small);
+  color: var(--app-text-muted);
+}
+
+.tracking-mode-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.tracking-mode-option {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.4;
+}
+
+.tracking-mode-hint {
+  font: var(--mat-sys-body-small);
+  color: var(--app-text-muted);
+}
+
+// ---------- hộp thoại thuộc tính ----------
+.attribute-dialog-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 16px;
+}
+
+.attribute-dialog-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin-bottom: 8px;
+}
+
+// ---------- trình sửa lựa chọn SELECT ----------
+.option-editor {
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius);
+}
+
+.option-editor-invalid {
+  border-color: var(--app-error);
+}
+
+.option-editor-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.option-editor-title {
+  font: var(--mat-sys-title-small);
+}
+
+.option-row {
+  display: grid;
+  grid-template-columns: auto minmax(120px, 1fr) minmax(160px, 2fr) auto;
+  grid-template-areas: 'order code label remove';
+  gap: 0 8px;
+  align-items: start;
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+.option-order {
+  grid-area: order;
+  display: flex;
+  padding-top: 4px;
+}
+
+.option-code {
+  grid-area: code;
+}
+
+.option-label {
+  grid-area: label;
+}
+
+.option-remove {
+  grid-area: remove;
+  padding-top: 4px;
+}
+
+// Mã đã lưu: chỉ đọc, cao bằng một ô nhập
+.option-code-fixed {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  min-height: 56px;
+}
+
+// ---------- danh sách nhà cung cấp ----------
+.catalog-filter-bar {
+  display: grid;
+  grid-template-columns: minmax(240px, 2fr) minmax(160px, 1fr) auto;
+  gap: 0 12px;
+  align-items: start;
+  margin-bottom: 8px;
+
+  .page-search {
+    max-width: none;
+  }
+}
+
+.contact-cell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 4px 0;
+}
+
+.contact-cell-sub {
+  font: var(--mat-sys-body-small);
+  color: var(--app-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.form-grid {
+  gap: 16px 16px;
+}
+
+// Ô trải hết hàng trong .form-grid
+.form-grid-wide {
+  grid-column: 1 / -1;
+}
+
+// iPad
+@media (max-width: 1023.98px) {
+  .catalog-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// Điện thoại
+@media (max-width: 599.98px) {
+  .catalog-summary,
+  .attribute-dialog-grid,
+  .catalog-filter-bar {
+    grid-template-columns: 1fr;
+  }
+
+  // Mã + nhãn xếp dọc, nút thứ tự / bỏ ở hai bên
+  .option-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'order code remove'
+      'order label remove';
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  .option-order {
+    flex-direction: column;
+  }
+}

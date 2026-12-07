@@ -18,6 +18,63 @@
     "name" : "Dev Tools"
   } ],
   "paths" : {
+    "/api/asset-types" : {
+      "get" : {
+        "operationId" : "listAssetTypes",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "$ref" : "#/components/schemas/CatalogStatus"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/AssetTypeResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List asset types (usage only for catalog managers)",
+        "tags" : [ "Catalog" ]
+      },
+      "post" : {
+        "operationId" : "createAssetType",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateAssetTypeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssetTypeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Create an asset type",
+        "tags" : [ "Catalog" ]
+      }
+    },
     "/api/asset-types/{assetTypeId}/attributes" : {
       "get" : {
         "operationId" : "listAttributeDefinitions",
@@ -45,6 +102,308 @@
             "description" : "OK"
           }
         },
+        "summary" : "List attribute definitions of an asset type",
+        "tags" : [ "Catalog" ]
+      },
+      "post" : {
+        "operationId" : "createAttributeDefinition",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "assetTypeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateAttributeDefinitionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttributeDefinitionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Add an attribute definition",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/asset-types/{assetTypeId}/attributes/{attributeId}" : {
+      "put" : {
+        "operationId" : "updateAttributeDefinition",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "assetTypeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "attributeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAttributeDefinitionRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttributeDefinitionResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Update an attribute definition",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/asset-types/{assetTypeId}/attributes/{attributeId}/deactivate" : {
+      "post" : {
+        "operationId" : "deactivateAttributeDefinition",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "assetTypeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "attributeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Deactivate an attribute definition",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/asset-types/{assetTypeId}/attributes/{attributeId}/reactivate" : {
+      "post" : {
+        "operationId" : "reactivateAttributeDefinition",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "assetTypeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "attributeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reactivate an attribute definition",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/asset-types/{assetTypeId}/attributes/{attributeId}/usage" : {
+      "get" : {
+        "operationId" : "getAttributeUsage",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "assetTypeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "path",
+          "name" : "attributeId",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AttributeUsageResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Show who carries values of the attribute",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/asset-types/{id}" : {
+      "delete" : {
+        "operationId" : "deleteAssetType",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Delete an asset type that was never used",
+        "tags" : [ "Catalog" ]
+      },
+      "get" : {
+        "operationId" : "getAssetType",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssetTypeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get an asset type",
+        "tags" : [ "Catalog" ]
+      },
+      "put" : {
+        "operationId" : "updateAssetType",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAssetTypeRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssetTypeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Update an asset type (tracking mode locked once used)",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/asset-types/{id}/deactivate" : {
+      "post" : {
+        "operationId" : "deactivateAssetType",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Deactivate an asset type",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/asset-types/{id}/reactivate" : {
+      "post" : {
+        "operationId" : "reactivateAssetType",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reactivate an asset type",
         "tags" : [ "Catalog" ]
       }
     },
@@ -935,6 +1294,245 @@
         "tags" : [ "Roles" ]
       }
     },
+    "/api/suppliers" : {
+      "get" : {
+        "operationId" : "listSuppliers",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "$ref" : "#/components/schemas/CatalogStatus"
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseSupplierResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Search suppliers with filters and paging",
+        "tags" : [ "Catalog" ]
+      },
+      "post" : {
+        "operationId" : "createSupplier",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateSupplierRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupplierResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Create a supplier",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/suppliers/options" : {
+      "get" : {
+        "operationId" : "listSupplierOptions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "$ref" : "#/components/schemas/SupplierOptionResponse"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "List all suppliers in compact form for pickers",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/suppliers/{id}" : {
+      "delete" : {
+        "operationId" : "deleteSupplier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Delete a supplier that was never referenced",
+        "tags" : [ "Catalog" ]
+      },
+      "get" : {
+        "operationId" : "getSupplier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupplierResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a supplier",
+        "tags" : [ "Catalog" ]
+      },
+      "put" : {
+        "operationId" : "updateSupplier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateSupplierRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/SupplierResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Update a supplier",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/suppliers/{id}/deactivate" : {
+      "post" : {
+        "operationId" : "deactivateSupplier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Deactivate a supplier",
+        "tags" : [ "Catalog" ]
+      }
+    },
+    "/api/suppliers/{id}/reactivate" : {
+      "post" : {
+        "operationId" : "reactivateSupplier",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Reactivate a supplier",
+        "tags" : [ "Catalog" ]
+      }
+    },
     "/api/users" : {
       "get" : {
         "operationId" : "listUsers",
@@ -1335,14 +1933,67 @@
         },
         "required" : [ "code", "data", "message" ]
       },
+      "AssetTypeAction" : {
+        "type" : "string",
+        "enum" : [ "EDIT", "CHANGE_TRACKING_MODE", "DEACTIVATE", "REACTIVATE", "DELETE" ]
+      },
+      "AssetTypeResponse" : {
+        "type" : "object",
+        "description" : "Asset type with attribute count, usage and allowed actions",
+        "properties" : {
+          "activeAttributeCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "allowedActions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssetTypeAction"
+            }
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "description" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/CatalogStatus"
+          },
+          "trackingMode" : {
+            "$ref" : "#/components/schemas/TrackingMode"
+          },
+          "usage" : {
+            "$ref" : "#/components/schemas/CatalogUsageResponse"
+          }
+        },
+        "required" : [ "activeAttributeCount", "allowedActions", "code", "id", "name", "status", "trackingMode" ]
+      },
       "AttributeDataType" : {
         "type" : "string",
         "enum" : [ "TEXT", "NUMBER", "DATE", "BOOLEAN", "SELECT" ]
+      },
+      "AttributeDefinitionAction" : {
+        "type" : "string",
+        "enum" : [ "EDIT", "DEACTIVATE", "REACTIVATE" ]
       },
       "AttributeDefinitionResponse" : {
         "type" : "object",
         "description" : "Response for attribute definition operations",
         "properties" : {
+          "allowedActions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttributeDefinitionAction"
+            }
+          },
           "code" : {
             "type" : "string"
           },
@@ -1379,7 +2030,48 @@
             "$ref" : "#/components/schemas/CatalogStatus"
           }
         },
-        "required" : [ "code", "dataType", "deadlineTracked", "displayOrder", "id", "label", "options", "required", "status" ]
+        "required" : [ "allowedActions", "code", "dataType", "deadlineTracked", "displayOrder", "id", "label", "options", "required", "status" ]
+      },
+      "AttributeHolderKind" : {
+        "type" : "string",
+        "enum" : [ "ASSET", "BATCH" ]
+      },
+      "AttributeHolderResponse" : {
+        "type" : "object",
+        "description" : "An asset or batch carrying a value of the attribute",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "disposed" : {
+            "type" : "boolean"
+          },
+          "kind" : {
+            "$ref" : "#/components/schemas/AttributeHolderKind"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "disposed", "kind", "name" ]
+      },
+      "AttributeOptionRequest" : {
+        "type" : "object",
+        "description" : "A selectable option of a SELECT attribute",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "^[A-Z0-9_]+$"
+          },
+          "label" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "code", "label" ]
       },
       "AttributeOptionResponse" : {
         "type" : "object",
@@ -1393,6 +2085,49 @@
           }
         },
         "required" : [ "code", "label" ]
+      },
+      "AttributeOptionUsageResponse" : {
+        "type" : "object",
+        "description" : "How many assets or batches use an option",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "count" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "removable" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "code", "count", "removable" ]
+      },
+      "AttributeUsageResponse" : {
+        "type" : "object",
+        "description" : "Who carries values of an attribute and what can still change",
+        "properties" : {
+          "dataTypeChangeable" : {
+            "type" : "boolean"
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttributeOptionUsageResponse"
+            }
+          },
+          "samples" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttributeHolderResponse"
+            }
+          },
+          "valueCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "dataTypeChangeable", "options", "samples", "valueCount" ]
       },
       "AvatarResponse" : {
         "type" : "object",
@@ -1428,6 +2163,21 @@
         "type" : "string",
         "enum" : [ "ACTIVE", "INACTIVE" ]
       },
+      "CatalogUsageResponse" : {
+        "type" : "object",
+        "description" : "Number of assets and batches referencing a catalog item",
+        "properties" : {
+          "assetCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "batchCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "assetCount", "batchCount" ]
+      },
       "ChangePasswordRequest" : {
         "type" : "object",
         "description" : "Request for changing user password",
@@ -1444,6 +2194,77 @@
           }
         },
         "required" : [ "confirmPassword", "newPassword" ]
+      },
+      "CreateAssetTypeRequest" : {
+        "type" : "object",
+        "description" : "Request to create an asset type",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 20,
+            "minLength" : 0,
+            "pattern" : "^[A-Z0-9]+$"
+          },
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "trackingMode" : {
+            "$ref" : "#/components/schemas/TrackingMode"
+          }
+        },
+        "required" : [ "code", "name", "trackingMode" ]
+      },
+      "CreateAttributeDefinitionRequest" : {
+        "type" : "object",
+        "description" : "Request to add an attribute definition to an asset type",
+        "properties" : {
+          "code" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "^[a-z][a-z0-9_]*$"
+          },
+          "dataType" : {
+            "$ref" : "#/components/schemas/AttributeDataType"
+          },
+          "deadlineTracked" : {
+            "type" : "boolean"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "label" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "measureUnit" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttributeOptionRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "required" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "code", "dataType", "displayOrder", "label" ]
       },
       "CreateOrgUnitRequest" : {
         "type" : "object",
@@ -1522,6 +2343,48 @@
         },
         "required" : [ "code", "grants", "name" ]
       },
+      "CreateSupplierRequest" : {
+        "type" : "object",
+        "description" : "Request to create a supplier",
+        "properties" : {
+          "address" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "code" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0,
+            "pattern" : "^[A-Z0-9_]+$"
+          },
+          "contactName" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "phoneNumber" : {
+            "type" : "string",
+            "pattern" : "^(0|\\+84)[0-9]{9,10}$"
+          },
+          "taxCode" : {
+            "type" : "string",
+            "pattern" : "^([0-9]{10}(-[0-9]{3})?)?$"
+          }
+        },
+        "required" : [ "code", "name" ]
+      },
       "CreateUserRequest" : {
         "type" : "object",
         "description" : "Create a user account",
@@ -1543,7 +2406,7 @@
           },
           "phoneNumber" : {
             "type" : "string",
-            "pattern" : "^(\\+?[0-9]{8,15})?$"
+            "pattern" : "^(0|\\+84)[0-9]{9,10}$"
           },
           "rankId" : {
             "type" : "string",
@@ -1600,7 +2463,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "UNKNOWN_FIELD", "UNAUTHORIZED", "INVALID_CREDENTIALS", "ACCOUNT_LOCKED", "ACCOUNT_DISABLED", "SESSION_EXPIRED", "FORBIDDEN", "FIELD_GROUP_FORBIDDEN", "PASSWORD_CHANGE_REQUIRED", "RESOURCE_NOT_FOUND", "METHOD_NOT_ALLOWED", "CONFLICT", "UNSUPPORTED_MEDIA_TYPE", "ORG_UNIT_CODE_DUPLICATE", "RANK_CODE_DUPLICATE", "RANK_SENIORITY_DUPLICATE", "USERNAME_DUPLICATE", "EMAIL_DUPLICATE", "ROLE_CODE_DUPLICATE", "FILE_TOO_LARGE", "UNSUPPORTED_FILE_TYPE", "PASSWORD_SAME_AS_CURRENT", "USER_NOT_ACTIVE", "ORG_UNIT_COMPANY_NOT_ALLOWED", "ORG_UNIT_INVALID_PARENT_TYPE", "ORG_UNIT_PARENT_CYCLE", "ORG_UNIT_PARENT_INACTIVE", "ORG_UNIT_ROOT_IMMUTABLE", "ORG_UNIT_HEAD_NOT_ACTIVE", "ORG_UNIT_HEAD_OUTSIDE_SUBTREE", "ORG_UNIT_MOVE_DETACHES_HEAD", "ORG_UNIT_NOT_EMPTY", "ORG_UNIT_IN_USE", "ORG_UNIT_INACTIVE", "ORG_UNIT_TYPE_NOT_ALLOWED", "RANK_IN_USE", "LAST_ACTIVE_ADMIN", "USER_DEACTIVATION_BLOCKED", "HEAD_REPLACEMENT_MISMATCH", "ROLE_SYSTEM_LOCKED", "ROLE_PERMISSION_SCOPE_INVALID", "ROLE_PERMISSION_ADMIN_ONLY", "ROLE_IN_USE", "IMAGE_DIMENSIONS_TOO_LARGE", "INTERNAL_ERROR", "STORAGE_ERROR", "NOT_IMPLEMENTED" ]
+        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "UNKNOWN_FIELD", "UNAUTHORIZED", "INVALID_CREDENTIALS", "ACCOUNT_LOCKED", "ACCOUNT_DISABLED", "SESSION_EXPIRED", "FORBIDDEN", "FIELD_GROUP_FORBIDDEN", "PASSWORD_CHANGE_REQUIRED", "RESOURCE_NOT_FOUND", "METHOD_NOT_ALLOWED", "CONFLICT", "UNSUPPORTED_MEDIA_TYPE", "ORG_UNIT_CODE_DUPLICATE", "RANK_CODE_DUPLICATE", "RANK_SENIORITY_DUPLICATE", "USERNAME_DUPLICATE", "EMAIL_DUPLICATE", "ROLE_CODE_DUPLICATE", "ASSET_TYPE_CODE_DUPLICATE", "ATTRIBUTE_CODE_DUPLICATE", "SUPPLIER_CODE_DUPLICATE", "FILE_TOO_LARGE", "UNSUPPORTED_FILE_TYPE", "PASSWORD_SAME_AS_CURRENT", "USER_NOT_ACTIVE", "ORG_UNIT_COMPANY_NOT_ALLOWED", "ORG_UNIT_INVALID_PARENT_TYPE", "ORG_UNIT_PARENT_CYCLE", "ORG_UNIT_PARENT_INACTIVE", "ORG_UNIT_ROOT_IMMUTABLE", "ORG_UNIT_HEAD_NOT_ACTIVE", "ORG_UNIT_HEAD_OUTSIDE_SUBTREE", "ORG_UNIT_MOVE_DETACHES_HEAD", "ORG_UNIT_NOT_EMPTY", "ORG_UNIT_IN_USE", "ORG_UNIT_INACTIVE", "ORG_UNIT_TYPE_NOT_ALLOWED", "RANK_IN_USE", "LAST_ACTIVE_ADMIN", "USER_DEACTIVATION_BLOCKED", "HEAD_REPLACEMENT_MISMATCH", "ROLE_SYSTEM_LOCKED", "ROLE_PERMISSION_SCOPE_INVALID", "ROLE_PERMISSION_ADMIN_ONLY", "ROLE_IN_USE", "IMAGE_DIMENSIONS_TOO_LARGE", "ASSET_TYPE_TRACKING_MODE_LOCKED", "ASSET_TYPE_IN_USE", "ASSET_TYPE_INACTIVE", "ASSET_TYPE_TRACKING_MODE_MISMATCH", "ATTRIBUTE_TYPE_CHANGE_BLOCKED", "ATTRIBUTE_OPTION_IN_USE", "SUPPLIER_IN_USE", "SUPPLIER_INACTIVE", "INTERNAL_ERROR", "STORAGE_ERROR", "NOT_IMPLEMENTED" ]
       },
       "ErrorDetail" : {
         "description" : "Error response with timestamp, status, error message, request path, and optional field errors",
@@ -1989,6 +2852,35 @@
         },
         "required" : [ "items", "page", "size", "totalElements", "totalPages" ]
       },
+      "PageResponseSupplierResponse" : {
+        "type" : "object",
+        "description" : "Paginated response with items and pagination info",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupplierResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ]
+      },
       "PageResponseUserResponse" : {
         "type" : "object",
         "description" : "Paginated response with items and pagination info",
@@ -2210,6 +3102,78 @@
         },
         "required" : [ "expiresAt", "probeId", "url" ]
       },
+      "SupplierAction" : {
+        "type" : "string",
+        "enum" : [ "EDIT", "DEACTIVATE", "REACTIVATE", "DELETE" ]
+      },
+      "SupplierOptionResponse" : {
+        "type" : "object",
+        "description" : "Compact supplier for pickers",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/CatalogStatus"
+          }
+        },
+        "required" : [ "code", "id", "name", "status" ]
+      },
+      "SupplierResponse" : {
+        "type" : "object",
+        "description" : "Supplier with contact info, usage and allowed actions",
+        "properties" : {
+          "address" : {
+            "type" : "string"
+          },
+          "allowedActions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/SupplierAction"
+            }
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "contactName" : {
+            "type" : "string"
+          },
+          "email" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "phoneNumber" : {
+            "type" : "string"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/CatalogStatus"
+          },
+          "taxCode" : {
+            "type" : "string"
+          },
+          "usage" : {
+            "$ref" : "#/components/schemas/CatalogUsageResponse"
+          }
+        },
+        "required" : [ "allowedActions", "code", "id", "name", "status", "usage" ]
+      },
+      "TrackingMode" : {
+        "type" : "string",
+        "enum" : [ "SERIAL", "QUANTITY" ]
+      },
       "UnreadCountResponse" : {
         "type" : "object",
         "description" : "Number of unread notifications of the current user",
@@ -2220,6 +3184,65 @@
           }
         },
         "required" : [ "unreadCount" ]
+      },
+      "UpdateAssetTypeRequest" : {
+        "type" : "object",
+        "description" : "Request to update an asset type",
+        "properties" : {
+          "description" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "trackingMode" : {
+            "$ref" : "#/components/schemas/TrackingMode"
+          }
+        },
+        "required" : [ "name", "trackingMode" ]
+      },
+      "UpdateAttributeDefinitionRequest" : {
+        "type" : "object",
+        "description" : "Request to update an attribute definition",
+        "properties" : {
+          "dataType" : {
+            "$ref" : "#/components/schemas/AttributeDataType"
+          },
+          "deadlineTracked" : {
+            "type" : "boolean"
+          },
+          "displayOrder" : {
+            "type" : "integer",
+            "format" : "int32",
+            "minimum" : 0
+          },
+          "label" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "measureUnit" : {
+            "type" : "string",
+            "maxLength" : 50,
+            "minLength" : 0
+          },
+          "options" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AttributeOptionRequest"
+            },
+            "maxItems" : 100,
+            "minItems" : 0
+          },
+          "required" : {
+            "type" : "boolean"
+          }
+        },
+        "required" : [ "dataType", "displayOrder", "label" ]
       },
       "UpdateOrgUnitRequest" : {
         "type" : "object",
@@ -2277,6 +3300,42 @@
         },
         "required" : [ "grants", "name" ]
       },
+      "UpdateSupplierRequest" : {
+        "type" : "object",
+        "description" : "Request to update a supplier",
+        "properties" : {
+          "address" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "contactName" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "email" : {
+            "type" : "string",
+            "format" : "email",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "phoneNumber" : {
+            "type" : "string",
+            "pattern" : "^(0|\\+84)[0-9]{9,10}$"
+          },
+          "taxCode" : {
+            "type" : "string",
+            "pattern" : "^([0-9]{10}(-[0-9]{3})?)?$"
+          }
+        },
+        "required" : [ "name" ]
+      },
       "UpdateUserRequest" : {
         "type" : "object",
         "description" : "Update a user account",
@@ -2298,7 +3357,7 @@
           },
           "phoneNumber" : {
             "type" : "string",
-            "pattern" : "^(\\+?[0-9]{8,15})?$"
+            "pattern" : "^(0|\\+84)[0-9]{9,10}$"
           },
           "rankId" : {
             "type" : "string",

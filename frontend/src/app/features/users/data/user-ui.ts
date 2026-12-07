@@ -42,7 +42,6 @@ export const DANGER_USER_ACTIONS: ReadonlySet<UserAction> = new Set([UserAction.
 
 // Khớp UserFieldFormat của backend - báo sớm, máy chủ là chuẩn
 export const USERNAME_PATTERN = /^[a-z0-9._-]{3,50}$/;
-export const PHONE_PATTERN = /^(\+?[0-9]{8,15})?$/;
 export const USER_TEXT_MAX_LENGTH = 255;
 export const SEARCH_DEBOUNCE_MS = 300;
 
@@ -61,3 +60,5 @@ export enum UserFormErrorKey {
     DUPLICATE = 'duplicate',
     SERVER = 'server',
 }
+
+export { PHONE_PATTERN } from "@shared/forms/code-format";

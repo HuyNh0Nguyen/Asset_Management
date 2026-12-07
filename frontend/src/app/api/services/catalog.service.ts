@@ -10,9 +10,54 @@ import { BaseService } from '../base-service';
 import { ApiConfiguration } from '../api-configuration';
 import { StrictHttpResponse } from '../strict-http-response';
 
+import { AssetTypeResponse } from '../models/asset-type-response';
 import { AttributeDefinitionResponse } from '../models/attribute-definition-response';
+import { AttributeUsageResponse } from '../models/attribute-usage-response';
+import { createAssetType } from '../fn/catalog/create-asset-type';
+import { CreateAssetType$Params } from '../fn/catalog/create-asset-type';
+import { createAttributeDefinition } from '../fn/catalog/create-attribute-definition';
+import { CreateAttributeDefinition$Params } from '../fn/catalog/create-attribute-definition';
+import { createSupplier } from '../fn/catalog/create-supplier';
+import { CreateSupplier$Params } from '../fn/catalog/create-supplier';
+import { deactivateAssetType } from '../fn/catalog/deactivate-asset-type';
+import { DeactivateAssetType$Params } from '../fn/catalog/deactivate-asset-type';
+import { deactivateAttributeDefinition } from '../fn/catalog/deactivate-attribute-definition';
+import { DeactivateAttributeDefinition$Params } from '../fn/catalog/deactivate-attribute-definition';
+import { deactivateSupplier } from '../fn/catalog/deactivate-supplier';
+import { DeactivateSupplier$Params } from '../fn/catalog/deactivate-supplier';
+import { deleteAssetType } from '../fn/catalog/delete-asset-type';
+import { DeleteAssetType$Params } from '../fn/catalog/delete-asset-type';
+import { deleteSupplier } from '../fn/catalog/delete-supplier';
+import { DeleteSupplier$Params } from '../fn/catalog/delete-supplier';
+import { getAssetType } from '../fn/catalog/get-asset-type';
+import { GetAssetType$Params } from '../fn/catalog/get-asset-type';
+import { getAttributeUsage } from '../fn/catalog/get-attribute-usage';
+import { GetAttributeUsage$Params } from '../fn/catalog/get-attribute-usage';
+import { getSupplier } from '../fn/catalog/get-supplier';
+import { GetSupplier$Params } from '../fn/catalog/get-supplier';
+import { listAssetTypes } from '../fn/catalog/list-asset-types';
+import { ListAssetTypes$Params } from '../fn/catalog/list-asset-types';
 import { listAttributeDefinitions } from '../fn/catalog/list-attribute-definitions';
 import { ListAttributeDefinitions$Params } from '../fn/catalog/list-attribute-definitions';
+import { listSupplierOptions } from '../fn/catalog/list-supplier-options';
+import { ListSupplierOptions$Params } from '../fn/catalog/list-supplier-options';
+import { listSuppliers } from '../fn/catalog/list-suppliers';
+import { ListSuppliers$Params } from '../fn/catalog/list-suppliers';
+import { PageResponseSupplierResponse } from '../models/page-response-supplier-response';
+import { reactivateAssetType } from '../fn/catalog/reactivate-asset-type';
+import { ReactivateAssetType$Params } from '../fn/catalog/reactivate-asset-type';
+import { reactivateAttributeDefinition } from '../fn/catalog/reactivate-attribute-definition';
+import { ReactivateAttributeDefinition$Params } from '../fn/catalog/reactivate-attribute-definition';
+import { reactivateSupplier } from '../fn/catalog/reactivate-supplier';
+import { ReactivateSupplier$Params } from '../fn/catalog/reactivate-supplier';
+import { SupplierOptionResponse } from '../models/supplier-option-response';
+import { SupplierResponse } from '../models/supplier-response';
+import { updateAssetType } from '../fn/catalog/update-asset-type';
+import { UpdateAssetType$Params } from '../fn/catalog/update-asset-type';
+import { updateAttributeDefinition } from '../fn/catalog/update-attribute-definition';
+import { UpdateAttributeDefinition$Params } from '../fn/catalog/update-attribute-definition';
+import { updateSupplier } from '../fn/catalog/update-supplier';
+import { UpdateSupplier$Params } from '../fn/catalog/update-supplier';
 
 @Injectable({ providedIn: 'root' })
 export class CatalogService extends BaseService {
@@ -20,10 +65,84 @@ export class CatalogService extends BaseService {
     super(config, http);
   }
 
+  /** Path part for operation `listAssetTypes()` */
+  static readonly ListAssetTypesPath = '/api/asset-types';
+
+  /**
+   * List asset types (usage only for catalog managers).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listAssetTypes()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listAssetTypes$Response(params?: ListAssetTypes$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<AssetTypeResponse>>> {
+    const obs = listAssetTypes(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * List asset types (usage only for catalog managers).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listAssetTypes$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listAssetTypes(params?: ListAssetTypes$Params, context?: HttpContext): Observable<Array<AssetTypeResponse>> {
+    const resp = this.listAssetTypes$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<Array<AssetTypeResponse>>): Array<AssetTypeResponse> => r.body)
+    );
+  }
+
+  /** Path part for operation `createAssetType()` */
+  static readonly CreateAssetTypePath = '/api/asset-types';
+
+  /**
+   * Create an asset type.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `createAssetType()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  createAssetType$Response(params: CreateAssetType$Params, context?: HttpContext): Observable<StrictHttpResponse<AssetTypeResponse>> {
+    const obs = createAssetType(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Create an asset type.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `createAssetType$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  createAssetType(params: CreateAssetType$Params, context?: HttpContext): Observable<AssetTypeResponse> {
+    const resp = this.createAssetType$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<AssetTypeResponse>): AssetTypeResponse => r.body)
+    );
+  }
+
   /** Path part for operation `listAttributeDefinitions()` */
   static readonly ListAttributeDefinitionsPath = '/api/asset-types/{assetTypeId}/attributes';
 
   /**
+   * List attribute definitions of an asset type.
+   *
+   *
+   *
    * This method provides access to the full `HttpResponse`, allowing access to response headers.
    * To access only the response body, use `listAttributeDefinitions()` instead.
    *
@@ -35,6 +154,10 @@ export class CatalogService extends BaseService {
   }
 
   /**
+   * List attribute definitions of an asset type.
+   *
+   *
+   *
    * This method provides access only to the response body.
    * To access the full response (for headers, for example), `listAttributeDefinitions$Response()` instead.
    *
@@ -44,6 +167,636 @@ export class CatalogService extends BaseService {
     const resp = this.listAttributeDefinitions$Response(params, context);
     return resp.pipe(
       map((r: StrictHttpResponse<Array<AttributeDefinitionResponse>>): Array<AttributeDefinitionResponse> => r.body)
+    );
+  }
+
+  /** Path part for operation `createAttributeDefinition()` */
+  static readonly CreateAttributeDefinitionPath = '/api/asset-types/{assetTypeId}/attributes';
+
+  /**
+   * Add an attribute definition.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `createAttributeDefinition()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  createAttributeDefinition$Response(params: CreateAttributeDefinition$Params, context?: HttpContext): Observable<StrictHttpResponse<AttributeDefinitionResponse>> {
+    const obs = createAttributeDefinition(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Add an attribute definition.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `createAttributeDefinition$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  createAttributeDefinition(params: CreateAttributeDefinition$Params, context?: HttpContext): Observable<AttributeDefinitionResponse> {
+    const resp = this.createAttributeDefinition$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<AttributeDefinitionResponse>): AttributeDefinitionResponse => r.body)
+    );
+  }
+
+  /** Path part for operation `updateAttributeDefinition()` */
+  static readonly UpdateAttributeDefinitionPath = '/api/asset-types/{assetTypeId}/attributes/{attributeId}';
+
+  /**
+   * Update an attribute definition.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `updateAttributeDefinition()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateAttributeDefinition$Response(params: UpdateAttributeDefinition$Params, context?: HttpContext): Observable<StrictHttpResponse<AttributeDefinitionResponse>> {
+    const obs = updateAttributeDefinition(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Update an attribute definition.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `updateAttributeDefinition$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateAttributeDefinition(params: UpdateAttributeDefinition$Params, context?: HttpContext): Observable<AttributeDefinitionResponse> {
+    const resp = this.updateAttributeDefinition$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<AttributeDefinitionResponse>): AttributeDefinitionResponse => r.body)
+    );
+  }
+
+  /** Path part for operation `deactivateAttributeDefinition()` */
+  static readonly DeactivateAttributeDefinitionPath = '/api/asset-types/{assetTypeId}/attributes/{attributeId}/deactivate';
+
+  /**
+   * Deactivate an attribute definition.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `deactivateAttributeDefinition()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deactivateAttributeDefinition$Response(params: DeactivateAttributeDefinition$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    const obs = deactivateAttributeDefinition(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Deactivate an attribute definition.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `deactivateAttributeDefinition$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deactivateAttributeDefinition(params: DeactivateAttributeDefinition$Params, context?: HttpContext): Observable<void> {
+    const resp = this.deactivateAttributeDefinition$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `reactivateAttributeDefinition()` */
+  static readonly ReactivateAttributeDefinitionPath = '/api/asset-types/{assetTypeId}/attributes/{attributeId}/reactivate';
+
+  /**
+   * Reactivate an attribute definition.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reactivateAttributeDefinition()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactivateAttributeDefinition$Response(params: ReactivateAttributeDefinition$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    const obs = reactivateAttributeDefinition(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Reactivate an attribute definition.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reactivateAttributeDefinition$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactivateAttributeDefinition(params: ReactivateAttributeDefinition$Params, context?: HttpContext): Observable<void> {
+    const resp = this.reactivateAttributeDefinition$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `getAttributeUsage()` */
+  static readonly GetAttributeUsagePath = '/api/asset-types/{assetTypeId}/attributes/{attributeId}/usage';
+
+  /**
+   * Show who carries values of the attribute.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getAttributeUsage()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getAttributeUsage$Response(params: GetAttributeUsage$Params, context?: HttpContext): Observable<StrictHttpResponse<AttributeUsageResponse>> {
+    const obs = getAttributeUsage(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Show who carries values of the attribute.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getAttributeUsage$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getAttributeUsage(params: GetAttributeUsage$Params, context?: HttpContext): Observable<AttributeUsageResponse> {
+    const resp = this.getAttributeUsage$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<AttributeUsageResponse>): AttributeUsageResponse => r.body)
+    );
+  }
+
+  /** Path part for operation `getAssetType()` */
+  static readonly GetAssetTypePath = '/api/asset-types/{id}';
+
+  /**
+   * Get an asset type.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getAssetType()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getAssetType$Response(params: GetAssetType$Params, context?: HttpContext): Observable<StrictHttpResponse<AssetTypeResponse>> {
+    const obs = getAssetType(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Get an asset type.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getAssetType$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getAssetType(params: GetAssetType$Params, context?: HttpContext): Observable<AssetTypeResponse> {
+    const resp = this.getAssetType$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<AssetTypeResponse>): AssetTypeResponse => r.body)
+    );
+  }
+
+  /** Path part for operation `updateAssetType()` */
+  static readonly UpdateAssetTypePath = '/api/asset-types/{id}';
+
+  /**
+   * Update an asset type (tracking mode locked once used).
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `updateAssetType()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateAssetType$Response(params: UpdateAssetType$Params, context?: HttpContext): Observable<StrictHttpResponse<AssetTypeResponse>> {
+    const obs = updateAssetType(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Update an asset type (tracking mode locked once used).
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `updateAssetType$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateAssetType(params: UpdateAssetType$Params, context?: HttpContext): Observable<AssetTypeResponse> {
+    const resp = this.updateAssetType$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<AssetTypeResponse>): AssetTypeResponse => r.body)
+    );
+  }
+
+  /** Path part for operation `deleteAssetType()` */
+  static readonly DeleteAssetTypePath = '/api/asset-types/{id}';
+
+  /**
+   * Delete an asset type that was never used.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `deleteAssetType()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deleteAssetType$Response(params: DeleteAssetType$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    const obs = deleteAssetType(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Delete an asset type that was never used.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `deleteAssetType$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deleteAssetType(params: DeleteAssetType$Params, context?: HttpContext): Observable<void> {
+    const resp = this.deleteAssetType$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `deactivateAssetType()` */
+  static readonly DeactivateAssetTypePath = '/api/asset-types/{id}/deactivate';
+
+  /**
+   * Deactivate an asset type.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `deactivateAssetType()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deactivateAssetType$Response(params: DeactivateAssetType$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    const obs = deactivateAssetType(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Deactivate an asset type.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `deactivateAssetType$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deactivateAssetType(params: DeactivateAssetType$Params, context?: HttpContext): Observable<void> {
+    const resp = this.deactivateAssetType$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `reactivateAssetType()` */
+  static readonly ReactivateAssetTypePath = '/api/asset-types/{id}/reactivate';
+
+  /**
+   * Reactivate an asset type.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reactivateAssetType()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactivateAssetType$Response(params: ReactivateAssetType$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    const obs = reactivateAssetType(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Reactivate an asset type.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reactivateAssetType$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactivateAssetType(params: ReactivateAssetType$Params, context?: HttpContext): Observable<void> {
+    const resp = this.reactivateAssetType$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `listSuppliers()` */
+  static readonly ListSuppliersPath = '/api/suppliers';
+
+  /**
+   * Search suppliers with filters and paging.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listSuppliers()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listSuppliers$Response(params?: ListSuppliers$Params, context?: HttpContext): Observable<StrictHttpResponse<PageResponseSupplierResponse>> {
+    const obs = listSuppliers(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Search suppliers with filters and paging.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listSuppliers$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listSuppliers(params?: ListSuppliers$Params, context?: HttpContext): Observable<PageResponseSupplierResponse> {
+    const resp = this.listSuppliers$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<PageResponseSupplierResponse>): PageResponseSupplierResponse => r.body)
+    );
+  }
+
+  /** Path part for operation `createSupplier()` */
+  static readonly CreateSupplierPath = '/api/suppliers';
+
+  /**
+   * Create a supplier.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `createSupplier()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  createSupplier$Response(params: CreateSupplier$Params, context?: HttpContext): Observable<StrictHttpResponse<SupplierResponse>> {
+    const obs = createSupplier(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Create a supplier.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `createSupplier$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  createSupplier(params: CreateSupplier$Params, context?: HttpContext): Observable<SupplierResponse> {
+    const resp = this.createSupplier$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<SupplierResponse>): SupplierResponse => r.body)
+    );
+  }
+
+  /** Path part for operation `listSupplierOptions()` */
+  static readonly ListSupplierOptionsPath = '/api/suppliers/options';
+
+  /**
+   * List all suppliers in compact form for pickers.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `listSupplierOptions()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listSupplierOptions$Response(params?: ListSupplierOptions$Params, context?: HttpContext): Observable<StrictHttpResponse<Array<SupplierOptionResponse>>> {
+    const obs = listSupplierOptions(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * List all suppliers in compact form for pickers.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `listSupplierOptions$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  listSupplierOptions(params?: ListSupplierOptions$Params, context?: HttpContext): Observable<Array<SupplierOptionResponse>> {
+    const resp = this.listSupplierOptions$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<Array<SupplierOptionResponse>>): Array<SupplierOptionResponse> => r.body)
+    );
+  }
+
+  /** Path part for operation `getSupplier()` */
+  static readonly GetSupplierPath = '/api/suppliers/{id}';
+
+  /**
+   * Get a supplier.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `getSupplier()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getSupplier$Response(params: GetSupplier$Params, context?: HttpContext): Observable<StrictHttpResponse<SupplierResponse>> {
+    const obs = getSupplier(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Get a supplier.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `getSupplier$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  getSupplier(params: GetSupplier$Params, context?: HttpContext): Observable<SupplierResponse> {
+    const resp = this.getSupplier$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<SupplierResponse>): SupplierResponse => r.body)
+    );
+  }
+
+  /** Path part for operation `updateSupplier()` */
+  static readonly UpdateSupplierPath = '/api/suppliers/{id}';
+
+  /**
+   * Update a supplier.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `updateSupplier()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateSupplier$Response(params: UpdateSupplier$Params, context?: HttpContext): Observable<StrictHttpResponse<SupplierResponse>> {
+    const obs = updateSupplier(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Update a supplier.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `updateSupplier$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateSupplier(params: UpdateSupplier$Params, context?: HttpContext): Observable<SupplierResponse> {
+    const resp = this.updateSupplier$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<SupplierResponse>): SupplierResponse => r.body)
+    );
+  }
+
+  /** Path part for operation `deleteSupplier()` */
+  static readonly DeleteSupplierPath = '/api/suppliers/{id}';
+
+  /**
+   * Delete a supplier that was never referenced.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `deleteSupplier()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deleteSupplier$Response(params: DeleteSupplier$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    const obs = deleteSupplier(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Delete a supplier that was never referenced.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `deleteSupplier$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deleteSupplier(params: DeleteSupplier$Params, context?: HttpContext): Observable<void> {
+    const resp = this.deleteSupplier$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `deactivateSupplier()` */
+  static readonly DeactivateSupplierPath = '/api/suppliers/{id}/deactivate';
+
+  /**
+   * Deactivate a supplier.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `deactivateSupplier()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deactivateSupplier$Response(params: DeactivateSupplier$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    const obs = deactivateSupplier(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Deactivate a supplier.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `deactivateSupplier$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  deactivateSupplier(params: DeactivateSupplier$Params, context?: HttpContext): Observable<void> {
+    const resp = this.deactivateSupplier$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `reactivateSupplier()` */
+  static readonly ReactivateSupplierPath = '/api/suppliers/{id}/reactivate';
+
+  /**
+   * Reactivate a supplier.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `reactivateSupplier()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactivateSupplier$Response(params: ReactivateSupplier$Params, context?: HttpContext): Observable<StrictHttpResponse<void>> {
+    const obs = reactivateSupplier(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Reactivate a supplier.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `reactivateSupplier$Response()` instead.
+   *
+   * This method doesn't expect any request body.
+   */
+  reactivateSupplier(params: ReactivateSupplier$Params, context?: HttpContext): Observable<void> {
+    const resp = this.reactivateSupplier$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<void>): void => r.body)
     );
   }
 

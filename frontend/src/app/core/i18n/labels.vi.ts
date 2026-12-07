@@ -1,4 +1,4 @@
-import { AttributeDataType, CatalogStatus, DataScope, OrgUnitAction, OrgUnitBlockerKind, OrgUnitStatus, OrgUnitType, Permission, RoleAction, UserAction, UserBlockerKind, UserStatus } from "@api/models";
+import { AssetTypeAction, AttributeDataType, AttributeDefinitionAction, AttributeHolderKind, CatalogStatus, DataScope, OrgUnitAction, OrgUnitBlockerKind, OrgUnitStatus, OrgUnitType, Permission, RoleAction, SupplierAction, TrackingMode, UserAction, UserBlockerKind, UserStatus } from "@api/models";
 
 // Nhãn tiếng Việt cho enum - khai bằng Record để thiếu nhãn là lỗi biên dịch
 export const ATTRIBUTE_DATA_TYPE_LABELS: Record<AttributeDataType, string> = {
@@ -125,4 +125,35 @@ export const USER_BLOCKER_LABELS: Record<UserBlockerKind, string> = {
 export const ROLE_ACTION_LABELS: Record<RoleAction, string> = {
     [RoleAction.EDIT]: 'Sửa',
     [RoleAction.DELETE]: 'Xóa',
+};
+
+export const TRACKING_MODE_LABELS: Record<TrackingMode, string> = {
+    [TrackingMode.SERIAL]: 'Tài sản cá biệt (theo serial)',
+    [TrackingMode.QUANTITY]: 'Lô theo số lượng',
+};
+
+export const ASSET_TYPE_ACTION_LABELS: Record<AssetTypeAction, string> = {
+    [AssetTypeAction.EDIT]: 'Sửa',
+    [AssetTypeAction.CHANGE_TRACKING_MODE]: 'Đổi phương thức quản lý',
+    [AssetTypeAction.DEACTIVATE]: 'Ngừng dùng',
+    [AssetTypeAction.REACTIVATE]: 'Kích hoạt lại',
+    [AssetTypeAction.DELETE]: 'Xóa',
+};
+
+export const ATTRIBUTE_DEFINITION_ACTION_LABELS: Record<AttributeDefinitionAction, string> = {
+    [AttributeDefinitionAction.EDIT]: 'Sửa',
+    [AttributeDefinitionAction.DEACTIVATE]: 'Ngừng dùng',
+    [AttributeDefinitionAction.REACTIVATE]: 'Kích hoạt lại',
+};
+
+export const SUPPLIER_ACTION_LABELS: Record<SupplierAction, string> = {
+    [SupplierAction.EDIT]: 'Sửa',
+    [SupplierAction.DEACTIVATE]: 'Ngừng dùng',
+    [SupplierAction.REACTIVATE]: 'Kích hoạt lại',
+    [SupplierAction.DELETE]: 'Xóa',
+};
+
+export const ATTRIBUTE_HOLDER_KIND_LABELS: Record<AttributeHolderKind, string> = {
+    [AttributeHolderKind.ASSET]: 'Tài sản cá biệt',
+    [AttributeHolderKind.BATCH]: 'Lô tài sản',
 };

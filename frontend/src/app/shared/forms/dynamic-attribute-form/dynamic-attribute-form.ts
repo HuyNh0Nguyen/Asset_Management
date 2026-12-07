@@ -7,7 +7,7 @@ import { MatOption, MatSelect } from "@angular/material/select";
 import { AttributeDataType, AttributeDefinitionResponse, CatalogStatus } from "@api/models";
 import { AttributeValue, AttributeValues } from "./attribute-values.model";
 import { YesNoLabel } from "@core/i18n/labels.vi";
-import { createAttributeControl, sortDefinitions } from "./attribute-form.utils";
+import { ATTRIBUTE_TEXT_MAX_LENGTH, AttributeErrorKey, createAttributeControl, sortDefinitions } from "./attribute-form.utils";
 
 // Một dòng chỉ đọc cho thuộc tính đã ngừng dùng nhưng tài sản vẫn mang giá trị
 interface InactiveAttributeView {
@@ -35,6 +35,8 @@ export class DynamicAttributeForm {
 
     protected readonly DataType = AttributeDataType;
     protected readonly YesNo = YesNoLabel;
+    protected readonly ErrorKey = AttributeErrorKey;
+    protected readonly textMaxLength = ATTRIBUTE_TEXT_MAX_LENGTH;
 
     protected readonly activeDefinitions = computed(() =>
         sortDefinitions(this.definitions().filter((definition) => definition.status === CatalogStatus.ACTIVE)),
