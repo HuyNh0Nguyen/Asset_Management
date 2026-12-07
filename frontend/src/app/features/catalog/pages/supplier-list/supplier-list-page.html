@@ -1,0 +1,112 @@
+<header class="page-header">
+  <h1 class="page-title">Nhà cung cấp</h1>
+  <div class="page-actions">
+    <button mat-flat-button type="button" (click)="openForm()">
+      <mat-icon>add</mat-icon>
+      Thêm nhà cung cấp
+    </button>
+  </div>
+</header>
+
+<section class="page-card">
+  <div class="catalog-filter-bar">
+    <mat-form-field appearance="outline" class="page-search">
+      <mat-icon matPrefix>search</mat-icon>
+      <input matInput [formControl]="searchControl" placeholder="Mã, tên, mã số thuế, người liên hệ" autocomplete="off" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Trạng thái</mat-label>
+      <mat-select [value]="query().status" (selectionChange)="onStatusChange($event.value)">
+        <mat-option [value]="null">Tất cả</mat-option>
+        @for (status of statuses; track status) {
+          <mat-option [value]="status">{{ statusLabel(status) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+
+    @if (hasFilter()) {
+      <button mat-button type="button" class="filter-clear" (click)="clearFilters()">
+        <mat-icon>filter_alt_off</mat-icon>
+        Xóa lọc
+      </button>
+    }
+  </div>
+
+  <app-server-table [total]="total()" [page]="query().page" [size]="query().size" [loading]="loading()"
+                    [emptyText]="emptyText()" (pageChange)="onPage($event)">
+    <table mat-table [dataSource]="suppliers()" class="data-table" matSort
+           [matSortActive]="sort().active" [matSortDirection]="sort().direction" (matSortChange)="onSort($event)">
+      <ng-container [matColumnDef]="Column.CODE">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Mã</th>
+        <td mat-cell *matCellDef="let supplier" class="cell-code">{{ supplier.code }}</td>
+      </ng-container>
+
+      <ng-container [matColumnDef]="Column.NAME">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header>Tên</th>
+        <td mat-cell *matCellDef="let supplier">
+          <span class="cell-primary">{{ supplier.name }}</span>
+          @if (isPhone()) {
+            <span class="cell-sub cell-code">{{ supplier.code }}</span>
+          }
+        </td>
+      </ng-container>
+
+      <ng-container [matColumnDef]="Column.TAX_CODE">
+        <th mat-header-cell *matHeaderCellDef>MST</th>
+        <td mat-cell *matCellDef="let supplier" class="cell-code">{{ supplier.taxCode ?? '—' }}</td>
+      </ng-container>
+
+      <ng-container [matColumnDef]="Column.CONTACT">
+        <th mat-header-cell *matHeaderCellDef>Liên hệ</th>
+        <td mat-cell *matCellDef="let supplier">
+          <div class="contact-cell">
+            <span>{{ supplier.contactName ?? '—' }}</span>
+            @if (supplier.phoneNumber) {
+              <span class="contact-cell-sub">{{ supplier.phoneNumber }}</span>
+            }
+            @if (supplier.email) {
+              <span class="contact-cell-sub">{{ supplier.email }}</span>
+            }
+          </div>
+        </td>
+      </ng-container>
+
+      <ng-container [matColumnDef]="Column.USAGE">
+        <th mat-header-cell *matHeaderCellDef>Đang dùng</th>
+        <td mat-cell *matCellDef="let supplier">{{ usageSummary(supplier.usage) }}</td>
+      </ng-container>
+
+      <ng-container [matColumnDef]="Column.STATUS">
+        <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+        <td mat-cell *matCellDef="let supplier">
+          <app-status-chip [label]="statusLabel(supplier.status)" [tone]="statusTone(supplier.status)" />
+        </td>
+      </ng-container>
+
+      <ng-container [matColumnDef]="Column.ACTIONS">
+        <th mat-header-cell *matHeaderCellDef class="cell-actions"></th>
+        <td mat-cell *matCellDef="let supplier" class="cell-actions">
+          @if (menuActions(supplier).length > 0) {
+            <button mat-icon-button type="button" aria-label="Thao tác" [matMenuTriggerFor]="supplierMenu">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #supplierMenu="matMenu" xPosition="before">
+              @for (action of menuActions(supplier); track action) {
+                <button mat-menu-item type="button" [class.menu-item-danger]="action === deleteAction"
+                        (click)="run(action, supplier)">
+                  <mat-icon>{{ actionIcons[action] }}</mat-icon>
+                  <span>{{ actionLabels[action] }}</span>
+                </button>
+              }
+            </mat-menu>
+          }
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+      <tr mat-row *matRowDef="let supplier; columns: columns()"
+          [class.row-inactive]="supplier.status === inactiveStatus"></tr>
+    </table>
+  </app-server-table>
+</section>

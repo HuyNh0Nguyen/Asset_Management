@@ -1,0 +1,75 @@
+<h2 mat-dialog-title>{{ isCreate ? 'Thêm nhà cung cấp' : 'Sửa nhà cung cấp' }}</h2>
+
+<mat-dialog-content>
+  <form id="supplierForm" class="dialog-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form-grid">
+      @if (isCreate) {
+        <mat-form-field appearance="outline">
+          <mat-label>Mã nhà cung cấp</mat-label>
+          <input matInput formControlName="code" autocomplete="off" [maxlength]="codeMaxLength" (input)="upperCaseCode()" />
+          <mat-hint>{{ codeHint }}</mat-hint>
+          @if (form.controls.code.hasError('required')) {
+            <mat-error>Vui lòng nhập mã nhà cung cấp</mat-error>
+          } @else if (form.controls.code.hasError(errorKey.DUPLICATE)) {
+            <mat-error>Mã nhà cung cấp đã tồn tại</mat-error>
+          } @else {
+            <mat-error>{{ codeHint }}</mat-error>
+          }
+        </mat-form-field>
+      } @else {
+        <dl class="dialog-readonly">
+          <dt>Mã nhà cung cấp</dt>
+          <dd class="cell-code">{{ supplier?.code }}</dd>
+        </dl>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>Tên nhà cung cấp</mat-label>
+        <input matInput formControlName="name" autocomplete="off" [maxlength]="nameMaxLength" />
+        @if (form.controls.name.hasError('required')) {
+          <mat-error>Vui lòng nhập tên nhà cung cấp</mat-error>
+        } @else {
+          <mat-error>Tên không hợp lệ</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Mã số thuế</mat-label>
+        <input matInput formControlName="taxCode" autocomplete="off" inputmode="numeric" />
+        <mat-hint>10 số; chi nhánh thêm -XXX (VD 0101234567-001)</mat-hint>
+        <mat-error>Mã số thuế gồm 10 số, chi nhánh thêm -XXX</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Người liên hệ</mat-label>
+        <input matInput formControlName="contactName" autocomplete="off" [maxlength]="nameMaxLength" />
+        <mat-error>Tên người liên hệ không hợp lệ</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Điện thoại</mat-label>
+        <input matInput formControlName="phoneNumber" type="tel" autocomplete="off" />
+        <mat-error>Số điện thoại gồm 8-15 chữ số, có thể có dấu + ở đầu</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput formControlName="email" type="email" autocomplete="off" [maxlength]="emailMaxLength" />
+        <mat-error>Email không hợp lệ</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="form-grid-wide">
+        <mat-label>Địa chỉ</mat-label>
+        <textarea matInput formControlName="address" rows="2" [maxlength]="addressMaxLength"></textarea>
+        <mat-error>Địa chỉ tối đa {{ addressMaxLength }} ký tự</mat-error>
+      </mat-form-field>
+    </div>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Hủy</button>
+  <button mat-flat-button type="submit" form="supplierForm" [disabled]="submitting()">
+    {{ submitting() ? 'Đang lưu...' : (isCreate ? 'Thêm' : 'Lưu') }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,67 @@
+<h2 mat-dialog-title>{{ isCreate ? 'Thêm loại tài sản' : 'Sửa loại tài sản' }}</h2>
+
+<mat-dialog-content>
+  @if (alert()) {
+    <p class="dialog-alert dialog-alert-text">{{ alert() }}</p>
+  }
+
+  <form id="assetTypeForm" class="dialog-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (isCreate) {
+      <mat-form-field appearance="outline" class="form-field-full">
+        <mat-label>Mã loại</mat-label>
+        <input matInput formControlName="code" autocomplete="off" [maxlength]="codeMaxLength" (input)="upperCaseCode()" />
+        <mat-hint>{{ codeHint }}</mat-hint>
+        @if (form.controls.code.hasError('required')) {
+          <mat-error>Vui lòng nhập mã loại</mat-error>
+        } @else if (form.controls.code.hasError(errorKey.DUPLICATE)) {
+          <mat-error>Mã loại tài sản đã tồn tại</mat-error>
+        } @else {
+          <mat-error>Chỉ chữ in hoa và số, tối đa {{ codeMaxLength }} ký tự</mat-error>
+        }
+      </mat-form-field>
+    } @else {
+      <dl class="dialog-readonly">
+        <dt>Mã loại</dt>
+        <dd class="cell-code">{{ type()?.code }}</dd>
+      </dl>
+    }
+
+    <mat-form-field appearance="outline" class="form-field-full">
+      <mat-label>Tên loại</mat-label>
+      <input matInput formControlName="name" autocomplete="off" [maxlength]="nameMaxLength" />
+      @if (form.controls.name.hasError('required')) {
+        <mat-error>Vui lòng nhập tên loại</mat-error>
+      } @else {
+        <mat-error>Tên loại không hợp lệ</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field-full">
+      <mat-label>Mô tả</mat-label>
+      <textarea matInput formControlName="description" rows="2" [maxlength]="descriptionMaxLength"></textarea>
+      <mat-error>Mô tả tối đa {{ descriptionMaxLength }} ký tự</mat-error>
+    </mat-form-field>
+
+    <p class="field-label">Phương thức quản lý</p>
+    <mat-radio-group formControlName="trackingMode" class="tracking-mode-group" aria-label="Phương thức quản lý">
+      @for (mode of trackingModes; track mode) {
+        <mat-radio-button [value]="mode">
+          <span class="tracking-mode-option">
+            <span>{{ trackingModeLabels[mode] }}</span>
+            <span class="tracking-mode-hint">{{ trackingModeHints[mode] }}</span>
+          </span>
+        </mat-radio-button>
+      }
+    </mat-radio-group>
+    @if (lockReason()) {
+      <p class="dialog-note">{{ lockReason() }}</p>
+    }
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Hủy</button>
+  <button mat-flat-button type="submit" form="assetTypeForm" [disabled]="submitting()">
+    {{ submitting() ? 'Đang lưu...' : (isCreate ? 'Thêm' : 'Lưu') }}
+  </button>
+</mat-dialog-actions>

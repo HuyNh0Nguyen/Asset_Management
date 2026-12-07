@@ -1,0 +1,169 @@
+<header class="page-header">
+  <div class="catalog-heading">
+    <a mat-icon-button [routerLink]="listUrl" aria-label="Quay lại danh sách loại tài sản">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <div class="catalog-heading-text">
+      <h1 class="page-title">{{ type()?.name ?? 'Loại tài sản' }}</h1>
+      @if (type(); as current) {
+        <span class="catalog-heading-code cell-code">{{ current.code }}</span>
+      }
+    </div>
+  </div>
+  @if (headerActions().length > 0) {
+    <div class="page-actions">
+      @for (action of headerActions(); track action) {
+        <button mat-stroked-button type="button" [class.button-danger-outline]="action === deleteAction"
+                (click)="runTypeAction(action)">
+          <mat-icon>{{ typeActionIcons[action] }}</mat-icon>
+          {{ typeActionLabels[action] }}
+        </button>
+      }
+    </div>
+  }
+</header>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (type(); as current) {
+  <section class="page-card">
+    <dl class="catalog-summary">
+      <div>
+        <dt>Phương thức quản lý</dt>
+        <dd>{{ trackingModeLabel(current.trackingMode) }}</dd>
+      </div>
+      <div>
+        <dt>Trạng thái</dt>
+        <dd><app-status-chip [label]="statusLabel(current.status)" [tone]="statusTone(current.status)" /></dd>
+      </div>
+      <div>
+        <dt>Thuộc tính đang dùng</dt>
+        <dd>{{ current.activeAttributeCount }}</dd>
+      </div>
+      @if (current.usage) {
+        <div>
+          <dt>Tài sản / lô</dt>
+          <dd>{{ usageSummary(current.usage) }}</dd>
+        </div>
+      }
+      @if (current.description) {
+        <div class="catalog-summary-wide">
+          <dt>Mô tả</dt>
+          <dd>{{ current.description }}</dd>
+        </div>
+      }
+    </dl>
+  </section>
+
+  <section class="page-card">
+    <div class="section-header">
+      <h2 class="section-title">Thuộc tính</h2>
+      @if (canEdit()) {
+        <button mat-flat-button type="button" (click)="openAttributeDialog()">
+          <mat-icon>add</mat-icon>
+          Thêm thuộc tính
+        </button>
+      }
+    </div>
+    <p class="page-hint">{{ message.ATTRIBUTE_TABLE_HINT }}</p>
+
+    <div class="table-scroll">
+      <table mat-table [dataSource]="sortedDefinitions()" class="data-table">
+        <ng-container [matColumnDef]="Column.ORDER">
+          <th mat-header-cell *matHeaderCellDef class="cell-number">Thứ tự</th>
+          <td mat-cell *matCellDef="let definition" class="cell-number">{{ definition.displayOrder }}</td>
+        </ng-container>
+
+        <ng-container [matColumnDef]="Column.LABEL">
+          <th mat-header-cell *matHeaderCellDef>Nhãn</th>
+          <td mat-cell *matCellDef="let definition">
+            <span class="cell-primary">
+              {{ definition.label }}
+              @if (definition.required) {
+                <span class="attribute-required">*</span>
+              }
+            </span>
+            @if (isPhone()) {
+              <span class="cell-sub cell-code">{{ definition.code }}</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container [matColumnDef]="Column.CODE">
+          <th mat-header-cell *matHeaderCellDef>Mã</th>
+          <td mat-cell *matCellDef="let definition" class="cell-code">{{ definition.code }}</td>
+        </ng-container>
+
+        <ng-container [matColumnDef]="Column.DATA_TYPE">
+          <th mat-header-cell *matHeaderCellDef>Kiểu</th>
+          <td mat-cell *matCellDef="let definition">
+            {{ dataTypeLabel(definition.dataType) }}
+            @if (definition.measureUnit) {
+              <span class="cell-muted">({{ definition.measureUnit }})</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container [matColumnDef]="Column.REQUIRED">
+          <th mat-header-cell *matHeaderCellDef>Bắt buộc</th>
+          <td mat-cell *matCellDef="let definition">{{ definition.required ? yesNo.YES : yesNo.NO }}</td>
+        </ng-container>
+
+        <ng-container [matColumnDef]="Column.DEADLINE">
+          <th mat-header-cell *matHeaderCellDef>Theo dõi hạn</th>
+          <td mat-cell *matCellDef="let definition">
+            @if (definition.deadlineTracked) {
+              <mat-icon class="cell-icon" matTooltip="Hiện trong widget Sắp đến hạn">event_upcoming</mat-icon>
+            } @else {
+              <span class="cell-muted">—</span>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container [matColumnDef]="Column.STATUS">
+          <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+          <td mat-cell *matCellDef="let definition">
+            <app-status-chip [label]="statusLabel(definition.status)" [tone]="statusTone(definition.status)" />
+          </td>
+        </ng-container>
+
+        <ng-container [matColumnDef]="Column.ACTIONS">
+          <th mat-header-cell *matHeaderCellDef class="cell-actions"></th>
+          <td mat-cell *matCellDef="let definition" class="cell-actions">
+            @if (attributeMenuActions(definition).length > 0) {
+              <button mat-icon-button type="button" aria-label="Thao tác" [matMenuTriggerFor]="attributeMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #attributeMenu="matMenu" xPosition="before">
+                @for (action of attributeMenuActions(definition); track action) {
+                  <button mat-menu-item type="button" (click)="runAttributeAction(action, definition)">
+                    <mat-icon>{{ attributeActionIcons[action] }}</mat-icon>
+                    <span>{{ attributeActionLabels[action] }}</span>
+                  </button>
+                }
+              </mat-menu>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+        <tr mat-row *matRowDef="let definition; columns: columns()"
+            [class.row-inactive]="definition.status === inactiveStatus"></tr>
+      </table>
+    </div>
+
+    @if (!loading() && definitions().length === 0) {
+      <p class="page-state">{{ message.ATTRIBUTE_EMPTY }}</p>
+    }
+  </section>
+
+  <mat-expansion-panel class="catalog-preview">
+    <mat-expansion-panel-header>
+      <mat-panel-title>Xem trước form nhập</mat-panel-title>
+    </mat-expansion-panel-header>
+    <p class="page-hint">{{ message.PREVIEW_HINT }}</p>
+    <app-dynamic-attribute-form [definitions]="definitions()" [group]="previewGroup" />
+  </mat-expansion-panel>
+}
