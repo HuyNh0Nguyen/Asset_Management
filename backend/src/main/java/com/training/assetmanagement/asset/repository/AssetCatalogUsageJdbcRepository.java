@@ -9,7 +9,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.*;
 
-// TODO: JDBC vì entity Asset / AssetBatch tới phần 2 mới có; đổi sang JPA, cổng giữ nguyên.
+// JDBC có chủ đích: Đếm theo nhóm và quét JSON - JPA không cho gì thêm.
 // Không lọc theo trạng thái: Tài sản DISPOSED, lô đã thanh lý hết vẫn mang giá trị
 @Repository
 @RequiredArgsConstructor
@@ -104,7 +104,7 @@ public class AssetCatalogUsageJdbcRepository {
 
     public Map<String, Long> countOptionValues(UUID typeId, String attributeCode) {
         Map<String, Long> result = new HashMap<>();
-        jdbcClient.sql(COUNT_BATCH_VALUES)
+        jdbcClient.sql(COUNT_OPTION_VALUES)
             .param("typeId", typeId.toString())
             .param("path", JSON_PATH_PREFIX + attributeCode)
             .query((rs, rowNum) -> Map.entry(rs.getString("option_code"), rs.getLong("total")))

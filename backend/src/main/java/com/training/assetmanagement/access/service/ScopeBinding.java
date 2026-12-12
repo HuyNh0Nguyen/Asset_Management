@@ -12,7 +12,7 @@ public interface ScopeBinding<T> {
     // Đơn vị cho tác động và một vế của xem
     Expression<UUID> managingUnit(Root<T> root, CriteriaQuery<?> query, CriteriaBuilder cb);
 
-    // TODO: Vế "hoặc đơn vị sử dụng" của xem (tài sản: đơn vị người giữ bản ghi OPEN - phase 3)
+    // Vế "hoặc đơn vị sử dụng" của xem - tài sản / lô: Đơn vị người giữ bản ghi cấp phát OPEN
     default Optional<Predicate> usingUnitIn(Root<T> root, CriteriaQuery<?> query, CriteriaBuilder cb,
                                             Set<UUID> unitIds) {
         return Optional.empty();

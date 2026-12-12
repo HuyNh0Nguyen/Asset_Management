@@ -11,8 +11,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -57,6 +57,28 @@ public class CatalogLookupServiceImpl implements CatalogLookupService {
     @Transactional(readOnly = true)
     public List<AttributeSpec> definitionsOf(UUID typeId) {
         return specsOf(typeId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, AssetTypeRef> typeRefs(Collection<UUID> typeIds) {
+        if (typeIds.isEmpty()) {
+            return Map.of();
+        }
+        return assetTypeRepository.findAllById(Set.copyOf(typeIds)).stream()
+            .collect(Collectors.toMap(AssetType::getId,
+                type -> new AssetTypeRef(type.getId(), type.getCode(), type.getName())));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<UUID, SupplierRef> supplierRefs(Collection<UUID> supplierIds) {
+        if (supplierIds.isEmpty()) {
+            return Map.of();
+        }
+        return supplierRepository.findAllById(Set.copyOf(supplierIds)).stream()
+            .collect(Collectors.toMap(Supplier::getId, supplier -> new SupplierRef(supplier.getId(),
+                supplier.getCode(), supplier.getName(), supplier.getStatus())));
     }
 
     private AssetType lockTypeForShare(UUID typeId) {

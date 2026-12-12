@@ -10,7 +10,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.UUID;
 
-// TODO: JDBC vì entity Asset / AssetBatch tới phase 3 mới có; phase 3 đổi sang JPA, cổng giữ nguyên.
+// JDBC có chủ đích: Đếm theo nhóm - JPA không cho gì thêm.
 // Chạy chung giao dịch JPA đang mở (JpaTransactionManager chia sẻ connection)
 @Repository
 @RequiredArgsConstructor
