@@ -7,7 +7,7 @@ import java.time.format.ResolverStyle;
 import java.util.*;
 import java.util.regex.Pattern;
 
-// TODO: Thu MỌI vi phạm, không ném: Phần 2 trả 400, phần 5 gom lỗi từng dòng tệp
+// Thu MỌI vi phạm, không ném: Nhập / sửa trả 400, nhập tệp gom lỗi từng dòng
 public final class AttributeValidator {
 
     private static final Pattern DATE_SHAPE = Pattern.compile("^\\d{4}-\\d{2}-\\d{2}$");

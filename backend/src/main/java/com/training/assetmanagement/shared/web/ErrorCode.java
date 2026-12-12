@@ -23,6 +23,7 @@ public enum ErrorCode {
     FORBIDDEN(HttpStatus.FORBIDDEN, "Access denied"),
     FIELD_GROUP_FORBIDDEN(HttpStatus.FORBIDDEN, "Field group not permitted"),
     PASSWORD_CHANGE_REQUIRED(HttpStatus.FORBIDDEN, "Password change required before continuing"),
+    ORG_UNIT_OUT_OF_SCOPE(HttpStatus.FORBIDDEN, "Org unit is outside the permitted scope"),
 
     // 404/405/409/415
     RESOURCE_NOT_FOUND(HttpStatus.NOT_FOUND, "Resource not found"),
@@ -38,6 +39,7 @@ public enum ErrorCode {
     ASSET_TYPE_CODE_DUPLICATE(HttpStatus.CONFLICT, "Asset type code already exists"),
     ATTRIBUTE_CODE_DUPLICATE(HttpStatus.CONFLICT, "Attribute code already exists in the asset type"),
     SUPPLIER_CODE_DUPLICATE(HttpStatus.CONFLICT, "Supplier code already exists"),
+    ASSET_SERIAL_DUPLICATE(HttpStatus.CONFLICT, "Serial number already exists in the asset type"),
 
     // 422
     FILE_TOO_LARGE(HttpStatus.UNPROCESSABLE_CONTENT, "File exceeds the maximum allowed size"),
@@ -73,6 +75,9 @@ public enum ErrorCode {
     ATTRIBUTE_OPTION_IN_USE(HttpStatus.UNPROCESSABLE_CONTENT, "Option is still used by assets or batches"),
     SUPPLIER_IN_USE(HttpStatus.UNPROCESSABLE_CONTENT, "Supplier is still referenced"),
     SUPPLIER_INACTIVE(HttpStatus.UNPROCESSABLE_CONTENT, "Supplier is inactive"),
+    ASSET_READ_ONLY(HttpStatus.UNPROCESSABLE_CONTENT, "Asset is read-only"),
+    BATCH_QUANTITY_LOCKED(HttpStatus.UNPROCESSABLE_CONTENT, "Batch already has movements; quantity is locked"),
+    ASSET_DELETION_BLOCKED(HttpStatus.UNPROCESSABLE_CONTENT, "Asset has movements or references; it cannot be deleted"),
 
     // 5xx
     INTERNAL_ERROR(HttpStatus.INTERNAL_SERVER_ERROR, "Unexpected server error"),

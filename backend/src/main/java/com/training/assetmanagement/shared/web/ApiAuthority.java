@@ -10,6 +10,9 @@ public final class ApiAuthority {
     public static final String ROLE_MANAGE = "hasAuthority('ROLE_MANAGE')";
     public static final String ROLE_OR_USER_MANAGE = "hasAnyAuthority('ROLE_MANAGE', 'USER_MANAGE')";
     public static final String CATALOG_MANAGE = "hasAuthority('CATALOG_MANAGE')";
+    public static final String ASSET_VIEW = "hasAuthority('ASSET_VIEW')";
+    public static final String ASSET_CREATE = "hasAuthority('ASSET_CREATE')";
+    public static final String ASSET_TECH_EDIT = "hasAuthority('ASSET_TECH_EDIT')";
 
     private ApiAuthority() {}
 }

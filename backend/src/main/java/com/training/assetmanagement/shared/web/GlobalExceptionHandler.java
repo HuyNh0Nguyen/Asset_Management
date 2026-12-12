@@ -53,6 +53,13 @@ public class GlobalExceptionHandler {
         return build(ErrorCode.VALIDATION_FAILED, request, fieldErrors);
     }
 
+    // 400 do service kiểm theo trường (thuộc tính động) - cùng hình dạng với lỗi @Valid
+    @ExceptionHandler(FieldValidationException.class)
+    public ResponseEntity<ApiResponse<ErrorDetail>> handleFieldValidation(FieldValidationException ex,
+                                                                          HttpServletRequest request) {
+        return build(ErrorCode.VALIDATION_FAILED, request, ex.getFieldErrors());
+    }
+
     @ExceptionHandler({HandlerMethodValidationException.class, ConstraintViolationException.class})
     public ResponseEntity<ApiResponse<ErrorDetail>> handleInvalidParameter(Exception ex, HttpServletRequest request) {
         return build(ErrorCode.VALIDATION_FAILED, request, null);

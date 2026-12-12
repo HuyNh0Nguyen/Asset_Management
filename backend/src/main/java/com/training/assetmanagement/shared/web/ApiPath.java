@@ -18,6 +18,8 @@ public final class ApiPath {
     public static final String PERMISSIONS = API + "/permissions";
     public static final String ASSET_TYPES = API + "/asset-types";
     public static final String SUPPLIERS = API + "/suppliers";
+    public static final String ASSETS = API + "/assets";
+    public static final String BATCHES = API + "/batches";
     public static final String NOTIFICATIONS = API + "/notifications";
     public static final String DEV = API + "/dev";
     public static final String DEV_STORAGE_PROBES = DEV + "/storage/probes";
@@ -57,6 +59,9 @@ public final class ApiPath {
     public static final String MOVE = BY_ID + "/move";
     public static final String MOVE_CHECK = BY_ID + "/move-check";
     public static final String HEAD_CANDIDATES = BY_ID + "/head-candidates";
+
+    // Tài sản: Đơn vị quản lý người gọi được nhập vào (khai trước BY_ID)
+    public static final String MANAGING_UNIT_OPTIONS = "/managing-unit-options";
 
     // Thông báo (khai sau BY_ID - Java cầm tham chiếu tới hằng khai phía dưới)
     public static final String UNREAD_COUNT = "/unread-count";
