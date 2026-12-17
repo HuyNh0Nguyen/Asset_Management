@@ -1,0 +1,120 @@
+<table mat-table [dataSource]="groups()" [trackBy]="trackGroup" multiTemplateDataRows matSort
+       [matSortActive]="sort().active" [matSortDirection]="sort().direction" (matSortChange)="sortChange.emit($event)"
+       class="data-table batch-group-table">
+  <ng-container [matColumnDef]="Column.TYPE">
+    <th mat-header-cell *matHeaderCellDef>Loại</th>
+    <td mat-cell *matCellDef="let group">
+      <span class="cell-primary">{{ group.assetType.name }}</span>
+      <span class="cell-sub">{{ group.assetType.code }}</span>
+    </td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.NAME">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Tên</th>
+    <td mat-cell *matCellDef="let group">
+      <span class="cell-primary">{{ group.name }}</span>
+      @if (isCompact()) {
+        <span class="cell-sub">{{ group.assetType.name }} · {{ group.batchCount }} lô</span>
+      }
+    </td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.BATCH_COUNT">
+    <th mat-header-cell *matHeaderCellDef class="cell-number">Số lô</th>
+    <td mat-cell *matCellDef="let group" class="cell-number">{{ group.batchCount }}</td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.QUANTITY">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="cell-number">Tổng</th>
+    <td mat-cell *matCellDef="let group" class="cell-number cell-primary">{{ group.quantity }}</td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.AVAILABLE">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="cell-number">
+      {{ statusLabels[Status.AVAILABLE] }}
+    </th>
+    <td mat-cell *matCellDef="let group" class="cell-number">{{ group.availableQuantity }}</td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.ALLOCATED">
+    <th mat-header-cell *matHeaderCellDef class="cell-number">{{ statusLabels[Status.ALLOCATED] }}</th>
+    <td mat-cell *matCellDef="let group" class="cell-number">{{ group.allocatedQuantity }}</td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.MAINTENANCE">
+    <th mat-header-cell *matHeaderCellDef class="cell-number">{{ statusLabels[Status.IN_MAINTENANCE] }}</th>
+    <td mat-cell *matCellDef="let group" class="cell-number">{{ group.maintenanceQuantity }}</td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.RECALLED">
+    <th mat-header-cell *matHeaderCellDef class="cell-number">{{ statusLabels[Status.RECALLED] }}</th>
+    <td mat-cell *matCellDef="let group" class="cell-number">{{ group.recalledQuantity }}</td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.DISPOSED">
+    <th mat-header-cell *matHeaderCellDef class="cell-number">{{ statusLabels[Status.DISPOSED] }}</th>
+    <td mat-cell *matCellDef="let group" class="cell-number">{{ group.disposedQuantity }}</td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.LATEST">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Nhập gần nhất</th>
+    <td mat-cell *matCellDef="let group" class="cell-nowrap">{{ group.latestCreatedAt | date: dateFormat }}</td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.EXPAND">
+    <th mat-header-cell *matHeaderCellDef class="cell-actions" aria-label="Mở rộng"></th>
+    <td mat-cell *matCellDef="let group" class="cell-actions">
+      <mat-icon class="expand-icon" [class.expand-icon-open]="isExpanded(group)">expand_more</mat-icon>
+    </td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.DETAIL">
+    <td mat-cell *matCellDef="let group" class="batch-detail-cell" [attr.colspan]="columns().length">
+      @if (isExpanded(group)) {
+        <div class="table-scroll">
+          <table class="batch-sub-table">
+            <thead>
+              <tr>
+                <th>Mã lô</th>
+                <th>Đơn vị quản lý</th>
+                <th>Nhà cung cấp</th>
+                <th>Vị trí</th>
+                <th>Ngày nhập</th>
+                <th class="cell-number">Tổng</th>
+                @for (status of counterStatuses; track status) {
+                  <th class="cell-number">{{ statusLabels[status] }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (batch of group.batches; track batch.id) {
+                <tr class="row-clickable" tabindex="0" (click)="openBatch(batch)" (keydown.enter)="openBatch(batch)">
+                  <td class="cell-code">{{ batch.code }}</td>
+                  <td>{{ batch.managingUnit.name }}</td>
+                  <td>
+                    {{ batch.supplier.name }}
+                    @if (batch.supplier.status === inactiveStatus) {
+                      <span class="cell-sub">{{ inactiveLabel }}</span>
+                    }
+                  </td>
+                  <td>{{ batch.location || emptyValue }}</td>
+                  <td class="cell-nowrap">{{ batch.createdAt | date: dateFormat }}</td>
+                  <td class="cell-number cell-primary">{{ batch.quantity }}</td>
+                  @for (status of counterStatuses; track status) {
+                    <td class="cell-number">{{ counterOf(batch, status) }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </td>
+  </ng-container>
+
+  <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+  <tr mat-row *matRowDef="let group; columns: columns()" class="row-clickable" tabindex="0"
+      [attr.aria-expanded]="isExpanded(group)" (click)="toggle(group)" (keydown.enter)="toggle(group)"></tr>
+  <tr mat-row *matRowDef="let group; columns: detailColumns" class="batch-detail-row"
+      [class.batch-detail-open]="isExpanded(group)"></tr>
+</table>

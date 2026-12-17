@@ -1,13 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatError, MatFormField, MatHint, MatLabel } from "@angular/material/form-field";
 import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
 import { MatProgressBar } from "@angular/material/progress-bar";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
-import { ErrorCode, FieldErrorDetail, RoleGrantRequest, RoleResponse } from "@api/models";
+import { ErrorCode, RoleGrantRequest, RoleResponse } from "@api/models";
 import { SessionStore } from "@core/auth/session.store";
 import { describeHttpError } from "@core/http/http-error-message";
 import { parseHttpError } from "@core/http/parse-http-error";
@@ -20,6 +20,7 @@ import { RoleMessage } from "../../roles-messages";
 import { CODE_MAX_LENGTH, CODE_PATTERN, DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from "@shared/forms/code-format";
 import { ToastService } from "@shared/ui/toast/toast.service";
 import { finalize, Observable } from "rxjs";
+import { applyFieldErrors } from "@shared/forms/field-errors";
 
 // Trang riêng (19 hàng không vừa hộp thoại): /roles/new và /roles/:id
 @Component({
@@ -153,7 +154,11 @@ export class RoleEditorPage {
                 this.matrixError.set(ERROR_MESSAGES_VI[code]);
                 return;
             case ErrorCode.VALIDATION_FAILED:
-                this.applyFieldErrors(fieldErrors);
+                // grantsUnique không có ô -> báo trên ma trận; các trường còn lại gắn vào ô theo tên
+                if (fieldErrors.some(({ field }) => field === RoleFormField.GRANTS_UNIQUE)) {
+                    this.matrixError.set(ERROR_MESSAGES_VI[ErrorCode.VALIDATION_FAILED]);
+                }
+                applyFieldErrors(this.form, fieldErrors, {}, RoleFormErrorKey.SERVER);
                 return;
             case ErrorCode.ROLE_SYSTEM_LOCKED:
             case ErrorCode.CONFLICT:
@@ -164,22 +169,5 @@ export class RoleEditorPage {
             default:
                 this.toast.error(describeHttpError(error));
         }
-    }
-
-    // fieldErrors của 400 gắn vào ô; grantsUnique -> lỗi trên ma trận
-    private applyFieldErrors(fieldErrors: FieldErrorDetail[]): void {
-        const controls: Partial<Record<RoleFormField, AbstractControl>> = {
-            [RoleFormField.CODE]: this.form.controls.code,
-            [RoleFormField.NAME]: this.form.controls.name,
-            [RoleFormField.DESCRIPTION]: this.form.controls.description,
-        };
-        for (const { field } of fieldErrors) {
-            if (field === RoleFormField.GRANTS_UNIQUE) {
-                this.matrixError.set(ERROR_MESSAGES_VI[ErrorCode.VALIDATION_FAILED]);
-                continue;
-            }
-            controls[field as RoleFormField]?.setErrors({ [RoleFormErrorKey.SERVER]: true });
-        }
-        this.form.markAllAsTouched();
     }
 }

@@ -25,6 +25,7 @@ export const routes: Routes = [
         runGuardsAndResolvers: 'always',
         children: [
             { path: '', pathMatch: 'full', canActivate: [homeGuard], children: [] },
+            { path: RoutePath.ASSETS, loadChildren: () => import('@features/assets/assets.routes') },
             { path: RoutePath.ORGANIZATION, loadChildren: () => import('@features/organization/organization.routes') },
             { path: RoutePath.USERS, loadChildren: () => import('@features/users/users.routes') },
             { path: RoutePath.ROLES, loadChildren: () => import('@features/roles/roles.routes') },

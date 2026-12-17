@@ -7,7 +7,7 @@ import { MatError, MatFormField, MatLabel, MatSuffix } from "@angular/material/f
 import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
 import { Router, RouterLink } from "@angular/router";
-import { ErrorCode, FieldErrorDetail } from "@api/models";
+import { ErrorCode } from "@api/models";
 import { AuthService } from "@api/services";
 import { SessionStore } from "@core/auth/session.store";
 import { parseErrorBody } from "@core/http/error-body";
@@ -17,9 +17,10 @@ import { BrandImage } from "@core/layout/layout-breakpoint";
 import { AppUrl } from "@core/routing/route.path";
 import { AuthMessage } from "../../auth-mesages";
 import { ConfirmPasswordErrorStateMatcher } from "../../data/confirm-password-error-state-matcher";
-import { PASSWORD_RULES, PasswordErrorKey, PasswordField, passwordPolicyValidator, passwordsMatchValidator } from "../../data/password-policy";
+import { PASSWORD_RULES, PasswordErrorKey, passwordPolicyValidator, passwordsMatchValidator } from "../../data/password-policy";
 import { ToastService } from "@shared/ui/toast/toast.service";
 import { finalize } from "rxjs";
+import { applyFieldErrors } from "@shared/forms/field-errors";
 
 // Một trang cho cả đổi bắt buộc lẫn tự nguyện
 @Component({
@@ -111,25 +112,9 @@ export class ChangePasswordPage {
         }
         const fieldErrors = body?.code === ErrorCode.VALIDATION_FAILED ? body.data?.fieldErrors ?? [] : [];
         if (fieldErrors.length > 0) {
-            this.applyFieldErrors(fieldErrors);
+            applyFieldErrors(this.form, fieldErrors, {}, PasswordErrorKey.SERVER);
             return;
         }
         this.toast.error(describeHttpError(error));
-    }
-
-    // fieldErrors của 400 gắn vào ô; không hiển thị message tiếng Anh của server
-    private applyFieldErrors(fieldErrors: FieldErrorDetail[]): void {
-        for (const { field } of fieldErrors) {
-            if (field === PasswordField.NEW_PASSWORD) {
-                this.form.controls.newPassword.setErrors({ [PasswordErrorKey.SERVER]: true });
-            }
-            if (field === PasswordField.PASSWORD_CONFIRMED) {
-                this.form.controls.confirmPassword.setErrors({ [PasswordErrorKey.MISMATCH]: true });
-            }
-            if (field === PasswordField.CONFIRM_PASSWORD) {
-                this.form.controls.confirmPassword.setErrors({ required: true });
-            }
-        }
-        this.form.markAllAsTouched();
     }
 }

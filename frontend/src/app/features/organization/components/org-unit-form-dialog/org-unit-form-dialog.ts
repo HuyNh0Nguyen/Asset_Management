@@ -3,11 +3,11 @@ import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } 
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from "@angular/material/dialog";
 import { MatError, MatFormField, MatHint, MatLabel } from "@angular/material/form-field";
 import { MatInput } from "@angular/material/input";
-import { ErrorCode, FieldErrorDetail, OrgUnitHeadResponse } from "@api/models";
+import { ErrorCode, OrgUnitHeadResponse } from "@api/models";
 import { ORG_CODE_MAX_LENGTH, ORG_CODE_PATTERN, ORG_NAME_MAX_LENGTH, OrgFormErrorKey } from "../../data/org-unit-ui";
 import { OrgUnitsStore } from "../../data/org-units.store";
 import { ToastService } from "@shared/ui/toast/toast.service";
-import { OrgUnitFormDialogData, OrgUnitFormField, OrgUnitFormMode } from "./org-unit-form-dialog.model";
+import { OrgUnitFormDialogData, OrgUnitFormMode } from "./org-unit-form-dialog.model";
 import { ORG_UNIT_TYPE_LABELS } from "@core/i18n/labels.vi";
 import { OrgMessage } from "../../organization-messages";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
@@ -18,6 +18,7 @@ import { describeHttpError } from "@core/http/http-error-message";
 import { chosenUserValidator, UserPickerErrorKey, UserPickerValue } from "@shared/forms/user-picker/user-picker.model";
 import { UserPicker } from "@shared/forms/user-picker/user-picker";
 import { MatButton } from "@angular/material/button";
+import { applyFieldErrors } from "@shared/forms/field-errors";
 
 // Thêm: mã + tên, loại và cha chỉ đọc. Sửa: tên + trưởng đơn vị
 @Component({
@@ -138,7 +139,7 @@ export class OrgUnitFormDialog {
                 this.loadCandidates();
                 return;
             case ErrorCode.VALIDATION_FAILED:
-                this.applyFieldErrors(fieldErrors);
+                applyFieldErrors(this.form, fieldErrors, {}, OrgFormErrorKey.SERVER);
                 return;
             case ErrorCode.CONFLICT:
             case ErrorCode.RESOURCE_NOT_FOUND:
@@ -149,18 +150,5 @@ export class OrgUnitFormDialog {
             default:
                 this.toast.error(describeHttpError(error));
         }
-    }
-
-    // fieldErrors của 400 gắn vào ô; không hiển thị message tiếng Anh của server
-    private applyFieldErrors(fieldErrors: FieldErrorDetail[]): void {
-        for (const { field } of fieldErrors) {
-            if (field === OrgUnitFormField.CODE) {
-                this.form.controls.code.setErrors({ [OrgFormErrorKey.SERVER]: true });
-            }
-            if (field === OrgUnitFormField.NAME) {
-                this.form.controls.name.setErrors({ [OrgFormErrorKey.SERVER]: true });
-            }
-        }
-        this.form.markAllAsTouched();
     }
 }

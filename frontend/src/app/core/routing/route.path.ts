@@ -10,13 +10,16 @@ export enum RoutePath {
     RANKS = 'ranks',
     USERS = 'users',
     ROLES = 'roles',
-    ROLE_NEW = 'new',
     ROLE_DETAIL = ':id',
     ME = 'me',
     NOTIFICATIONS = 'notifications',
     CATALOG = 'catalog',
     ASSET_TYPES = 'asset-types',
     SUPPLIERS = 'suppliers',
+    ASSETS = 'assets',
+    BATCHES = 'batches',
+    NEW = 'new',
+    EDIT = 'edit',
 }
 
 // Đường dẫn tuyệt đối dùng khi điều hướng
@@ -35,6 +38,10 @@ export enum AppUrl {
     NOTIFICATIONS = '/notifications',
     ASSET_TYPES = '/catalog/asset-types',
     SUPPLIERS = '/catalog/suppliers',
+    ASSETS = '/assets',
+    ASSET_NEW = '/assets/new',
+    BATCHES = '/assets/batches',
+    BATCH_NEW = '/assets/batches/new',
 }
 
 // Khóa query param dùng chung
@@ -48,6 +55,14 @@ export enum QueryParamKey {
     SIZE = 'size',
     SORT = 'sort',
     UNREAD = 'unread',
+    TAB = 'tab',
+    ASSET_TYPE_ID = 'assetTypeId',
+    MANAGING_UNIT_ID = 'managingUnitId',
+    SUPPLIER_ID = 'supplierId',
+    WARRANTY_FROM = 'warrantyFrom',
+    WARRANTY_TO = 'warrantyTo',
+    // Lặp: attr=<mã>:<EQ|CONTAINS>:<giá trị>
+    ATTR = 'attr',
 }
 
 // Khóa route data dùng chung

@@ -1,0 +1,247 @@
+// Màn hình Tài sản: danh sách hai tab, nhập / sửa, chi tiết
+
+// ---------- danh sách ----------
+.asset-tabs {
+  margin-bottom: 16px;
+}
+
+// Nền là .filter-bar (_access): thêm cột cho loại, trạng thái, đơn vị, nhà cung cấp.
+// Nút xóa bộ lọc nằm ở hàng phụ nên không chừa cột auto cuối
+.filter-bar.asset-filter-bar {
+  grid-template-columns: minmax(220px, 2fr) repeat(4, minmax(150px, 1fr));
+}
+
+.asset-filter-bar .mat-mdc-form-field,
+.asset-filter-more .mat-mdc-form-field {
+  width: 100%;
+}
+
+// Hàng phụ: hạn bảo hành + lọc thuộc tính
+.asset-filter-more {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0 12px;
+  margin-bottom: 8px;
+}
+
+// min-width: 0 -> rộng theo flex-basis, không nở thêm khi hiện nút xóa ngày
+.asset-filter-date {
+  flex: 0 1 240px;
+  min-width: 0;
+}
+
+.asset-filter-attributes {
+  flex: 1 1 480px;
+  min-width: 0;
+}
+
+// Nút xóa bộ lọc dồn về mép phải, thẳng dưới ô Nhà cung cấp
+.asset-filter-more .filter-clear {
+  margin-left: auto;
+}
+
+// Chưa có điều kiện: nút Thêm đứng đầu hàng - cùng lề trên với .filter-clear (_access) để hai nút thẳng hàng.
+// Đã có điều kiện thì nút nằm dưới các dòng, giữ nguyên
+.asset-filter-more .attribute-filter-add:first-child {
+  margin-top: 10px;
+}
+
+// Ngày đã qua (hết bảo hành)
+.date-expired {
+  color: var(--app-error);
+}
+
+// ---------- bảng nhóm lô ----------
+.expand-icon {
+  color: var(--app-text-muted);
+  vertical-align: middle;
+  transition: transform 0.2s ease;
+}
+
+.expand-icon-open {
+  transform: rotate(180deg);
+}
+
+// Tiêu đề cột luôn một dòng - bảng đã nằm trong .table-scroll nên chật thì cuộn ngang
+.batch-group-table .mat-mdc-header-cell {
+  white-space: nowrap;
+}
+
+// Dòng mở rộng: ẩn hẳn khi đóng. Không dùng height: 0 được - .mat-mdc-row của Material
+// (nạp sau style toàn cục, cùng độ ưu tiên) đặt lại chiều cao dòng nên dòng rỗng vẫn chiếm chỗ
+.batch-detail-row:not(.batch-detail-open) {
+  display: none;
+}
+
+.batch-detail-row .mat-mdc-cell {
+  padding: 0 16px 12px;
+  background: var(--app-background);
+}
+
+// width 0 + min-width 100%: bảng lô không góp bề rộng tối thiểu vào các cột của bảng nhóm
+// (vốn làm tiêu đề như "Đang cấp phát" xuống dòng khi mở) - quá rộng thì tự cuộn ngang
+.batch-detail-cell .table-scroll {
+  width: 0;
+  min-width: 100%;
+}
+
+.batch-sub-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 8px 12px;
+    text-align: left;
+    border-bottom: 1px solid var(--app-border);
+  }
+
+  th {
+    font: var(--mat-sys-label-medium);
+    color: var(--app-text-muted);
+    white-space: nowrap;
+  }
+
+  .cell-number {
+    text-align: right;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+
+  .row-clickable:hover td {
+    background: var(--app-primary-soft);
+  }
+}
+
+// ---------- trang nhập / sửa ----------
+// Thông tin chỉ đọc khi sửa (loại, đơn vị quản lý, trạng thái)
+.editor-fixed {
+  margin-bottom: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--app-border);
+}
+
+.editor-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+// Gợi ý / lỗi dưới ô không bị cắt (khuôn app-role-editor-page)
+app-asset-editor-page,
+app-batch-editor-page {
+  mat-hint,
+  mat-error,
+  .mat-mdc-form-field-hint,
+  .mat-mdc-form-field-error {
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .mat-mdc-form-field-subscript-wrapper {
+    margin-bottom: 8px;
+  }
+}
+
+// ---------- trang chi tiết ----------
+.detail-tab-body {
+  padding-top: 16px;
+}
+
+.technical-note {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+// Khối số lượng theo trạng thái của lô
+.quantity-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.quantity-tile {
+  --quantity-tile-color: var(--app-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--app-border);
+  border-left: 4px solid var(--quantity-tile-color);
+  border-radius: var(--app-radius);
+}
+
+.quantity-tile-success {
+  --quantity-tile-color: var(--app-success);
+}
+
+.quantity-tile-info {
+  --quantity-tile-color: var(--app-info);
+}
+
+.quantity-tile-warning {
+  --quantity-tile-color: var(--app-warning);
+}
+
+.quantity-tile-error {
+  --quantity-tile-color: var(--app-error);
+}
+
+.quantity-tile-muted {
+  --quantity-tile-color: var(--app-text-muted);
+}
+
+.quantity-tile-value {
+  font: var(--mat-sys-headline-small);
+  font-variant-numeric: tabular-nums;
+}
+
+.quantity-tile-label {
+  font: var(--mat-sys-body-small);
+  color: var(--app-text-muted);
+}
+
+// iPad ngang (khớp .filter-bar của _access)
+@media (max-width: 1279.98px) {
+  .filter-bar.asset-filter-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// iPad dọc
+@media (max-width: 1023.98px) {
+  .quantity-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+// Điện thoại
+@media (max-width: 599.98px) {
+  .filter-bar.asset-filter-bar {
+    grid-template-columns: 1fr;
+  }
+
+  .asset-filter-date {
+    flex-basis: 100%;
+  }
+
+  // Khớp .filter-clear trên điện thoại (_access)
+  .asset-filter-more .attribute-filter-add:first-child {
+    margin-top: 0;
+  }
+
+  .quantity-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .editor-actions > * {
+    flex: 1 1 auto;
+  }
+}

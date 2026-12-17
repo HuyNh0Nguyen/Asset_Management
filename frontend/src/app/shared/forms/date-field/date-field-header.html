@@ -1,0 +1,16 @@
+<div class="date-header">
+  <button mat-button type="button" class="date-header-period" [attr.aria-label]="periodToggleLabel()"
+          (click)="toggleView()">
+    {{ periodLabel() }}
+    <mat-icon iconPositionEnd>arrow_drop_down</mat-icon>
+  </button>
+  <button mat-button type="button" class="date-header-today" [disabled]="!canSelectToday()" (click)="selectToday()">
+    {{ todayLabel }}
+  </button>
+  <button mat-icon-button type="button" [attr.aria-label]="previousLabel()" (click)="previous()">
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <button mat-icon-button type="button" [attr.aria-label]="nextLabel()" (click)="next()">
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>

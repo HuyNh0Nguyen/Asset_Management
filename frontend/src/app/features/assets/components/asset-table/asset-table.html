@@ -1,0 +1,69 @@
+<table mat-table [dataSource]="assets()" [trackBy]="trackById" matSort [matSortActive]="sort().active"
+       [matSortDirection]="sort().direction" (matSortChange)="sortChange.emit($event)" class="data-table">
+  <ng-container [matColumnDef]="Column.CODE">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Mã</th>
+    <td mat-cell *matCellDef="let asset" class="cell-code">{{ asset.code }}</td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.NAME">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Tên</th>
+    <td mat-cell *matCellDef="let asset">
+      <span class="cell-primary">{{ asset.name }}</span>
+      @if (isCompact()) {
+        <span class="cell-sub">
+          {{ asset.serialNumber }}
+          @if (isPhone()) {
+            · {{ asset.assetType.name }}
+          }
+        </span>
+      }
+    </td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.SERIAL">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Serial</th>
+    <td mat-cell *matCellDef="let asset" class="cell-code">{{ asset.serialNumber }}</td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.TYPE">
+    <th mat-header-cell *matHeaderCellDef>Loại</th>
+    <td mat-cell *matCellDef="let asset">{{ asset.assetType.name }}</td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.MANAGING_UNIT">
+    <th mat-header-cell *matHeaderCellDef>Đơn vị quản lý</th>
+    <td mat-cell *matCellDef="let asset">{{ asset.managingUnit.name }}</td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.SUPPLIER">
+    <th mat-header-cell *matHeaderCellDef>Nhà cung cấp</th>
+    <td mat-cell *matCellDef="let asset">
+      {{ asset.supplier.name }}
+      @if (asset.supplier.status === inactiveStatus) {
+        <span class="cell-sub">{{ inactiveLabel }}</span>
+      }
+    </td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.WARRANTY">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header>Hạn bảo hành</th>
+    <td mat-cell *matCellDef="let asset" class="cell-nowrap">
+      @if (asset.warrantyExpiryDate) {
+        <span [class.date-expired]="isPastDate(asset.warrantyExpiryDate)">{{ asset.warrantyExpiryDate | date: dateFormat }}</span>
+      } @else {
+        <span class="cell-muted">{{ emptyValue }}</span>
+      }
+    </td>
+  </ng-container>
+
+  <ng-container [matColumnDef]="Column.STATUS">
+    <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
+    <td mat-cell *matCellDef="let asset">
+      <app-status-chip [label]="statusLabel(asset.status)" [tone]="statusTone(asset.status)" />
+    </td>
+  </ng-container>
+
+  <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+  <tr mat-row *matRowDef="let asset; columns: columns()" class="row-clickable" tabindex="0"
+      (click)="open(asset)" (keydown.enter)="open(asset)"></tr>
+</table>

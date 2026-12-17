@@ -13,7 +13,7 @@ const routes: Routes = [
         providers: [RolesStore],
         children: [
             { path: '', loadComponent: () => import('./pages/role-list/role-list-page').then((m) => m.RoleListPage) },
-            { path: RoutePath.ROLE_NEW, loadComponent: () => import('./pages/role-editor/role-editor-page').then((m) => m.RoleEditorPage) },
+            { path: RoutePath.NEW, loadComponent: () => import('./pages/role-editor/role-editor-page').then((m) => m.RoleEditorPage) },
             { path: RoutePath.ROLE_DETAIL, loadComponent: () => import('./pages/role-editor/role-editor-page').then((m) => m.RoleEditorPage) },
         ],
     },

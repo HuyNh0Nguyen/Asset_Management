@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, inject, signal } from "@angular/core";
-import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from "@angular/material/dialog";
 import { MatError, MatFormField, MatHint, MatLabel } from "@angular/material/form-field";
@@ -8,12 +8,13 @@ import { SuppliersStore } from "../../data/suppliers.store";
 import { ToastService } from "@shared/ui/toast/toast.service";
 import { SupplierFormDialogData } from "./supplier-form-dialog.model";
 import { CatalogMessage } from "../../catalog-messages";
-import { CatalogFormErrorKey, optionalText, SupplierFormField, TAX_CODE_PATTERN } from "../../data/catalog-ui";
+import { CatalogFormErrorKey, optionalText, TAX_CODE_PATTERN } from "../../data/catalog-ui";
 import { CODE_MAX_LENGTH, CODE_PATTERN, DESCRIPTION_MAX_LENGTH, EMAIL_MAX_LENGTH, NAME_MAX_LENGTH, PHONE_PATTERN } from "@shared/forms/code-format";
 import { finalize, Observable } from "rxjs";
-import { ErrorCode, FieldErrorDetail, SupplierResponse } from "@api/models";
+import { ErrorCode, SupplierResponse } from "@api/models";
 import { parseHttpError } from "@core/http/parse-http-error";
 import { describeHttpError } from "@core/http/http-error-message";
+import { applyFieldErrors } from "@shared/forms/field-errors";
 
 // Thêm: mã + thông tin. Sửa: mã chỉ đọc (bất biến)
 @Component({
@@ -113,7 +114,7 @@ export class SupplierFormDialog {
                 this.form.controls.code.setErrors({ [CatalogFormErrorKey.DUPLICATE]: true });
                 return;
             case ErrorCode.VALIDATION_FAILED:
-                this.applyFieldErrors(fieldErrors);
+                applyFieldErrors(this.form, fieldErrors, {}, CatalogFormErrorKey.SERVER);
                 return;
             case ErrorCode.CONFLICT:
             case ErrorCode.RESOURCE_NOT_FOUND:
@@ -123,21 +124,5 @@ export class SupplierFormDialog {
             default:
                 this.toast.error(describeHttpError(error));
         }
-    }
-
-    private applyFieldErrors(fieldErrors: FieldErrorDetail[]): void {
-        const controls: Record<SupplierFormField, AbstractControl> = {
-            [SupplierFormField.CODE]: this.form.controls.code,
-            [SupplierFormField.NAME]: this.form.controls.name,
-            [SupplierFormField.TAX_CODE]: this.form.controls.taxCode,
-            [SupplierFormField.CONTACT_NAME]: this.form.controls.contactName,
-            [SupplierFormField.PHONE_NUMBER]: this.form.controls.phoneNumber,
-            [SupplierFormField.EMAIL]: this.form.controls.email,
-            [SupplierFormField.ADDRESS]: this.form.controls.address,
-        };
-        for (const { field } of fieldErrors) {
-            controls[field as SupplierFormField]?.setErrors({ [CatalogFormErrorKey.SERVER]: true });
-        }
-        this.form.markAllAsTouched();
     }
 }

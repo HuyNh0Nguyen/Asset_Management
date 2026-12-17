@@ -1,0 +1,19 @@
+@if (rows().length > 0) {
+  <dl class="detail-summary attribute-value-list">
+    @for (row of rows(); track row.code) {
+      <div class="attribute-value-row"
+           [class.attribute-value-empty]="row.display === null"
+           [class.attribute-value-required]="row.display === null && row.required">
+        <dt>
+          {{ row.label }}
+          @if (row.inactive) {
+            <span class="attribute-value-tag">{{ inactiveTag }}</span>
+          }
+        </dt>
+        <dd>{{ row.display ?? notEntered }}</dd>
+      </div>
+    }
+  </dl>
+} @else {
+  <p class="page-hint">Loại tài sản này chưa khai thuộc tính nào</p>
+}

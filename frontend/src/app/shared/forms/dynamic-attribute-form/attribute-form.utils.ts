@@ -1,12 +1,14 @@
 import { AbstractControl, FormControl, FormGroup, ValidationErrors, ValidatorFn, Validators } from "@angular/forms";
 import { AttributeDataType, AttributeDefinitionResponse, FieldErrorDetail } from "@api/models";
 import { AttributeValue, AttributeValues } from "./attribute-values.model";
+import { AttributeViolation } from "./attribute-violation.model";
+import { YesNoLabel } from "@core/i18n/labels.vi";
 
 // Khớp CatalogFieldFormat.TEXT_VALUE_MAX_LENGTH của backend
 export const ATTRIBUTE_TEXT_MAX_LENGTH = 500;
 
-// fieldErrors của phần 2 (nhập / sửa tài sản) có dạng "attributes.<mã>"
-const ATTRIBUTE_FIELD_PREFIX = 'attributes.';
+// fieldErrors của nhập / sửa tài sản có dạng "attributes.<mã>"
+export const ATTRIBUTE_FIELD_PREFIX = 'attributes.';
 
 // Khóa lỗi trên control thuộc tính
 export enum AttributeErrorKey {
@@ -49,7 +51,6 @@ export function createAttributeControl(
     if (definition.dataType === AttributeDataType.TEXT) {
         validators.push(Validators.maxLength(ATTRIBUTE_TEXT_MAX_LENGTH));
     }
-    // Sửa lỗi: trước đây dựng validators nhưng không truyền vào control
     return new FormControl<AttributeValue | null>({ value: value ?? null, disabled }, validators);
 }
 
@@ -64,13 +65,37 @@ export function buildAttributesPayload(group: FormGroup): AttributeValues {
     return payload;
 }
 
-// TODO: Chuẩn bị cho phần 2: gắn fieldErrors "attributes.<mã>" vào đúng control
-export function applyAttributeFieldErrors(group: FormGroup, fieldErrors: FieldErrorDetail[]): void {
-    fieldErrors
+// Gắn mã lý do vào đúng control; trả về danh sách để bên gọi biết định nghĩa có đổi không
+export function applyAttributeFieldErrors(group: FormGroup, fieldErrors: readonly FieldErrorDetail[]): AttributeViolation[] {
+    return fieldErrors
         .filter(({ field }) => field.startsWith(ATTRIBUTE_FIELD_PREFIX))
-        .forEach(({ field }) => {
-            const control = group.get(field.slice(ATTRIBUTE_FIELD_PREFIX.length));
-            control?.setErrors({ [AttributeErrorKey.SERVER]: true });
+        .map(({ field, message }) => {
+            const code = field.slice(ATTRIBUTE_FIELD_PREFIX.length);
+            const reason = message ?? '';
+            const control = group.get(code);
+            control?.setErrors({ [AttributeErrorKey.SERVER]: reason });
             control?.markAsTouched();
+            return { code, reason, matched: control !== null };
         });
+}
+
+// Bỏ các khóa vừa bị server từ chối - giữ phần còn hợp lệ khi nạp lại định nghĩa
+export function withoutAttributes(values: AttributeValues, codes: readonly string[]): AttributeValues {
+    const result: AttributeValues = { ...values };
+    codes.forEach((code) => delete result[code]);
+    return result;
+}
+
+// Hiển thị chỉ đọc: SELECT ra nhãn, BOOLEAN ra Có / Không, NUMBER kèm đơn vị
+export function formatAttributeValue(definition: AttributeDefinitionResponse, value: AttributeValue): string {
+    switch (definition.dataType) {
+        case AttributeDataType.SELECT:
+            return definition.options.find((option) => option.code === value)?.label ?? String(value);
+        case AttributeDataType.BOOLEAN:
+            return value ? YesNoLabel.YES : YesNoLabel.NO;
+        case AttributeDataType.NUMBER:
+            return definition.measureUnit ? `${value} ${definition.measureUnit}` : String(value);
+        default:
+            return String(value);
+    }
 }

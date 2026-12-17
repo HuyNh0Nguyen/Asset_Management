@@ -16,7 +16,6 @@ import { ActivatedRoute, Router } from "@angular/router";
 import { CatalogStatus, SupplierAction, SupplierResponse } from "@api/models";
 import { SUPPLIER_ACTION_LABELS } from "@core/i18n/labels.vi";
 import { CatalogMessage, confirmTarget, usageSummary } from "../../catalog-messages";
-import { confirmAndRun, needsReload } from "../../data/catalog-action";
 import { CatalogBreakpoint, catalogStatusLabel, catalogStatusTone, DESKTOP_SUPPLIER_COLUMNS, PHONE_SUPPLIER_COLUMNS, SUPPLIER_ACTION_ICONS, SUPPLIER_MENU_ACTIONS, SupplierColumn } from "../../data/catalog-ui";
 import { hasSupplierFilter, readSupplierListQuery, SupplierListQuery, toSupplierListParams } from "../../data/supplier-list-query";
 import { SuppliersStore } from "../../data/suppliers.store";
@@ -29,6 +28,7 @@ import { ToastService } from "@shared/ui/toast/toast.service";
 import { debounceTime, distinctUntilChanged, map, Observable } from "rxjs";
 import { SupplierFormDialog } from "../../components/supplier-form-dialog/supplier-form-dialog";
 import { SupplierFormDialogData } from "../../components/supplier-form-dialog/supplier-form-dialog.model";
+import { confirmAndRun, needsReload } from "@shared/ui/confirm-dialog/confirm-and-run";
 
 // Chờ người dùng gõ xong mới lọc
 const SEARCH_DEBOUNCE_MS = 300;

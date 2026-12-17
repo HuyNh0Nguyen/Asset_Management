@@ -6,13 +6,14 @@ import { MatError, MatFormField, MatHint, MatLabel } from "@angular/material/for
 import { MatInput } from "@angular/material/input";
 import { RanksStore } from "../../data/ranks.store";
 import { ToastService } from "@shared/ui/toast/toast.service";
-import { RankFormDialogData, RankFormField } from "./rank-form-dialog.model";
+import { RankFormDialogData } from "./rank-form-dialog.model";
 import { OrgMessage } from "../../organization-messages";
 import { ORG_CODE_MAX_LENGTH, ORG_CODE_PATTERN, ORG_NAME_MAX_LENGTH, OrgFormErrorKey } from "../../data/org-unit-ui";
 import { finalize, Observable } from "rxjs";
 import { parseHttpError } from "@core/http/parse-http-error";
-import { ErrorCode, FieldErrorDetail } from "@api/models";
+import { ErrorCode } from "@api/models";
 import { describeHttpError } from "@core/http/http-error-message";
+import { applyFieldErrors } from "@shared/forms/field-errors";
 
 // Số nguyên dương
 const POSITIVE_INTEGER_PATTERN = '^[1-9][0-9]*$';
@@ -108,7 +109,7 @@ export class RankFormDialog {
                 this.form.controls.seniority.setErrors({ [OrgFormErrorKey.DUPLICATE]: true });
                 return;
             case ErrorCode.VALIDATION_FAILED:
-                this.applyFieldErrors(fieldErrors);
+                applyFieldErrors(this.form, fieldErrors, {}, OrgFormErrorKey.SERVER);
                 return;
             case ErrorCode.CONFLICT:
             case ErrorCode.RESOURCE_NOT_FOUND:
@@ -118,17 +119,5 @@ export class RankFormDialog {
             default:
                 this.toast.error(describeHttpError(error));
         }
-    }
-
-    private applyFieldErrors(fieldErrors: FieldErrorDetail[]): void {
-        const controls: Record<RankFormField, { setErrors(errors: Record<string, boolean>): void }> = {
-            [RankFormField.CODE]: this.form.controls.code,
-            [RankFormField.NAME]: this.form.controls.name,
-            [RankFormField.SENIORITY]: this.form.controls.seniority,
-        };
-        for (const { field } of fieldErrors) {
-            controls[field as RankFormField]?.setErrors({ [OrgFormErrorKey.SERVER]: true });
-        }
-        this.form.markAllAsTouched();
     }
 }

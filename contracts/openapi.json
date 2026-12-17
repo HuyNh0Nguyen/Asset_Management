@@ -407,6 +407,254 @@
         "tags" : [ "Catalog" ]
       }
     },
+    "/api/assets" : {
+      "get" : {
+        "operationId" : "listAssets",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "assetTypeId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "$ref" : "#/components/schemas/AssetStatus"
+          }
+        }, {
+          "in" : "query",
+          "name" : "managingUnitId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "supplierId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "warrantyFrom",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "warrantyTo",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        }, {
+          "in" : "query",
+          "name" : "attr",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseAssetListItemResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Search serial assets within the viewer scope",
+        "tags" : [ "Assets" ]
+      },
+      "post" : {
+        "operationId" : "createAsset",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateAssetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssetDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Register a serial asset",
+        "tags" : [ "Assets" ]
+      }
+    },
+    "/api/assets/managing-unit-options" : {
+      "get" : {
+        "operationId" : "listManagingUnitOptions",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "type" : "array",
+                  "items" : {
+                    "type" : "string",
+                    "format" : "uuid"
+                  }
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Org units the caller may register assets into",
+        "tags" : [ "Assets" ]
+      }
+    },
+    "/api/assets/{id}" : {
+      "delete" : {
+        "operationId" : "deleteAsset",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Delete a mistakenly registered serial asset",
+        "tags" : [ "Assets" ]
+      },
+      "get" : {
+        "operationId" : "getAsset",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssetDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a serial asset",
+        "tags" : [ "Assets" ]
+      },
+      "put" : {
+        "operationId" : "updateAsset",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAssetRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssetDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace technical fields of a serial asset",
+        "tags" : [ "Assets" ]
+      }
+    },
     "/api/auth/change-password" : {
       "post" : {
         "operationId" : "changePassword",
@@ -468,6 +716,215 @@
         },
         "summary" : "Invalidate user session and access token",
         "tags" : [ "Auth" ]
+      }
+    },
+    "/api/batches" : {
+      "get" : {
+        "operationId" : "listBatchGroups",
+        "parameters" : [ {
+          "in" : "query",
+          "name" : "q",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "assetTypeId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "$ref" : "#/components/schemas/AssetStatus"
+          }
+        }, {
+          "in" : "query",
+          "name" : "managingUnitId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "supplierId",
+          "required" : false,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        }, {
+          "in" : "query",
+          "name" : "attr",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        }, {
+          "description" : "Zero-based page index (0..N)",
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 0,
+            "minimum" : 0
+          }
+        }, {
+          "description" : "The size of the page to be returned",
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "type" : "integer",
+            "default" : 20,
+            "minimum" : 1
+          }
+        }, {
+          "description" : "Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported.",
+          "in" : "query",
+          "name" : "sort",
+          "required" : false,
+          "schema" : {
+            "type" : "array",
+            "items" : {
+              "type" : "string"
+            }
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/PageResponseBatchGroupResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Stock grouped by asset type and batch name",
+        "tags" : [ "Assets" ]
+      },
+      "post" : {
+        "operationId" : "createBatch",
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/CreateBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BatchDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Register a quantity batch",
+        "tags" : [ "Assets" ]
+      }
+    },
+    "/api/batches/{id}" : {
+      "delete" : {
+        "operationId" : "deleteBatch",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "description" : "OK"
+          }
+        },
+        "summary" : "Delete a mistakenly registered batch",
+        "tags" : [ "Assets" ]
+      },
+      "get" : {
+        "operationId" : "getBatch",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BatchDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Get a batch",
+        "tags" : [ "Assets" ]
+      },
+      "put" : {
+        "operationId" : "updateBatch",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateBatchRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BatchDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Replace technical fields of a batch",
+        "tags" : [ "Assets" ]
       }
     },
     "/api/dev/email/probes" : {
@@ -1933,9 +2390,153 @@
         },
         "required" : [ "code", "data", "message" ]
       },
+      "AssetAction" : {
+        "type" : "string",
+        "enum" : [ "EDIT", "DELETE" ]
+      },
+      "AssetDetailResponse" : {
+        "type" : "object",
+        "description" : "Serial asset detail",
+        "properties" : {
+          "allowedActions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssetAction"
+            }
+          },
+          "assetType" : {
+            "$ref" : "#/components/schemas/AssetTypeRefResponse"
+          },
+          "attributes" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "managingUnit" : {
+            "$ref" : "#/components/schemas/AssetUnitRefResponse"
+          },
+          "manufacturer" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "serialNumber" : {
+            "type" : "string"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/AssetStatus"
+          },
+          "supplier" : {
+            "$ref" : "#/components/schemas/AssetSupplierRefResponse"
+          },
+          "technicalNote" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "warrantyExpiryDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "allowedActions", "assetType", "attributes", "code", "createdAt", "id", "managingUnit", "name", "serialNumber", "status", "supplier", "updatedAt" ]
+      },
+      "AssetListItemResponse" : {
+        "type" : "object",
+        "properties" : {
+          "assetType" : {
+            "$ref" : "#/components/schemas/AssetTypeRefResponse"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "managingUnit" : {
+            "$ref" : "#/components/schemas/AssetUnitRefResponse"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "serialNumber" : {
+            "type" : "string"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/AssetStatus"
+          },
+          "supplier" : {
+            "$ref" : "#/components/schemas/AssetSupplierRefResponse"
+          },
+          "warrantyExpiryDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "assetType", "code", "createdAt", "id", "managingUnit", "name", "serialNumber", "status", "supplier" ]
+      },
+      "AssetStatus" : {
+        "type" : "string",
+        "enum" : [ "AVAILABLE", "ALLOCATED", "IN_MAINTENANCE", "RECALLED", "DISPOSED" ]
+      },
+      "AssetSupplierRefResponse" : {
+        "type" : "object",
+        "description" : "Short supplier reference",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "status" : {
+            "$ref" : "#/components/schemas/CatalogStatus"
+          }
+        },
+        "required" : [ "code", "id", "name", "status" ]
+      },
       "AssetTypeAction" : {
         "type" : "string",
         "enum" : [ "EDIT", "CHANGE_TRACKING_MODE", "DEACTIVATE", "REACTIVATE", "DELETE" ]
+      },
+      "AssetTypeRefResponse" : {
+        "type" : "object",
+        "description" : "Short asset type reference",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "name" ]
       },
       "AssetTypeResponse" : {
         "type" : "object",
@@ -1975,6 +2576,23 @@
           }
         },
         "required" : [ "activeAttributeCount", "allowedActions", "code", "id", "name", "status", "trackingMode" ]
+      },
+      "AssetUnitRefResponse" : {
+        "type" : "object",
+        "description" : "Short org unit reference",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "required" : [ "code", "id", "name" ]
       },
       "AttributeDataType" : {
         "type" : "string",
@@ -2139,6 +2757,206 @@
         },
         "required" : [ "avatarUrl" ]
       },
+      "BatchAction" : {
+        "type" : "string",
+        "enum" : [ "EDIT", "CHANGE_QUANTITY", "DELETE" ]
+      },
+      "BatchDetailResponse" : {
+        "type" : "object",
+        "description" : "Batch detail",
+        "properties" : {
+          "allocatedQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "allowedActions" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BatchAction"
+            }
+          },
+          "assetType" : {
+            "$ref" : "#/components/schemas/AssetTypeRefResponse"
+          },
+          "attributes" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "availableQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "disposedQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "maintenanceQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "managingUnit" : {
+            "$ref" : "#/components/schemas/AssetUnitRefResponse"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "recalledQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "splitFromBatch" : {
+            "$ref" : "#/components/schemas/BatchRefResponse"
+          },
+          "supplier" : {
+            "$ref" : "#/components/schemas/AssetSupplierRefResponse"
+          },
+          "technicalNote" : {
+            "type" : "string"
+          },
+          "updatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          }
+        },
+        "required" : [ "allocatedQuantity", "allowedActions", "assetType", "attributes", "availableQuantity", "code", "createdAt", "disposedQuantity", "id", "maintenanceQuantity", "managingUnit", "name", "quantity", "recalledQuantity", "supplier", "updatedAt" ]
+      },
+      "BatchGroupResponse" : {
+        "type" : "object",
+        "description" : "Stock group of batches with the same type and name",
+        "properties" : {
+          "allocatedQuantity" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "assetType" : {
+            "$ref" : "#/components/schemas/AssetTypeRefResponse"
+          },
+          "availableQuantity" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "batchCount" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "batches" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BatchListItemResponse"
+            }
+          },
+          "disposedQuantity" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "latestCreatedAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "maintenanceQuantity" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "recalledQuantity" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "allocatedQuantity", "assetType", "availableQuantity", "batchCount", "batches", "disposedQuantity", "latestCreatedAt", "maintenanceQuantity", "name", "quantity", "recalledQuantity" ]
+      },
+      "BatchListItemResponse" : {
+        "type" : "object",
+        "description" : "Batch row inside a group",
+        "properties" : {
+          "allocatedQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "availableQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "type" : "string",
+            "format" : "date-time"
+          },
+          "disposedQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "location" : {
+            "type" : "string"
+          },
+          "maintenanceQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "managingUnit" : {
+            "$ref" : "#/components/schemas/AssetUnitRefResponse"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "quantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "recalledQuantity" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "supplier" : {
+            "$ref" : "#/components/schemas/AssetSupplierRefResponse"
+          }
+        },
+        "required" : [ "allocatedQuantity", "availableQuantity", "code", "createdAt", "disposedQuantity", "id", "maintenanceQuantity", "managingUnit", "name", "quantity", "recalledQuantity", "supplier" ]
+      },
+      "BatchRefResponse" : {
+        "type" : "object",
+        "description" : "Short batch reference",
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "id" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        },
+        "required" : [ "code", "id" ]
+      },
       "BlockingHeadResponse" : {
         "type" : "object",
         "description" : "Response indicating that the head of the organizational unit is blocking certain operations",
@@ -2194,6 +3012,53 @@
           }
         },
         "required" : [ "confirmPassword", "newPassword" ]
+      },
+      "CreateAssetRequest" : {
+        "type" : "object",
+        "description" : "Register a serial asset",
+        "properties" : {
+          "assetTypeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "attributes" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "managingUnitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "manufacturer" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "serialNumber" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "supplierId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "technicalNote" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "warrantyExpiryDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "assetTypeId", "attributes", "managingUnitId", "name", "serialNumber", "supplierId" ]
       },
       "CreateAssetTypeRequest" : {
         "type" : "object",
@@ -2265,6 +3130,50 @@
           }
         },
         "required" : [ "code", "dataType", "displayOrder", "label" ]
+      },
+      "CreateBatchRequest" : {
+        "type" : "object",
+        "description" : "Register a quantity batch",
+        "properties" : {
+          "assetTypeId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "attributes" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "location" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "managingUnitId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "quantity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "exclusiveMinimum" : 0,
+            "maximum" : 1000000
+          },
+          "supplierId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "technicalNote" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "assetTypeId", "attributes", "managingUnitId", "name", "quantity", "supplierId" ]
       },
       "CreateOrgUnitRequest" : {
         "type" : "object",
@@ -2463,7 +3372,7 @@
       },
       "ErrorCode" : {
         "type" : "string",
-        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "UNKNOWN_FIELD", "UNAUTHORIZED", "INVALID_CREDENTIALS", "ACCOUNT_LOCKED", "ACCOUNT_DISABLED", "SESSION_EXPIRED", "FORBIDDEN", "FIELD_GROUP_FORBIDDEN", "PASSWORD_CHANGE_REQUIRED", "RESOURCE_NOT_FOUND", "METHOD_NOT_ALLOWED", "CONFLICT", "UNSUPPORTED_MEDIA_TYPE", "ORG_UNIT_CODE_DUPLICATE", "RANK_CODE_DUPLICATE", "RANK_SENIORITY_DUPLICATE", "USERNAME_DUPLICATE", "EMAIL_DUPLICATE", "ROLE_CODE_DUPLICATE", "ASSET_TYPE_CODE_DUPLICATE", "ATTRIBUTE_CODE_DUPLICATE", "SUPPLIER_CODE_DUPLICATE", "FILE_TOO_LARGE", "UNSUPPORTED_FILE_TYPE", "PASSWORD_SAME_AS_CURRENT", "USER_NOT_ACTIVE", "ORG_UNIT_COMPANY_NOT_ALLOWED", "ORG_UNIT_INVALID_PARENT_TYPE", "ORG_UNIT_PARENT_CYCLE", "ORG_UNIT_PARENT_INACTIVE", "ORG_UNIT_ROOT_IMMUTABLE", "ORG_UNIT_HEAD_NOT_ACTIVE", "ORG_UNIT_HEAD_OUTSIDE_SUBTREE", "ORG_UNIT_MOVE_DETACHES_HEAD", "ORG_UNIT_NOT_EMPTY", "ORG_UNIT_IN_USE", "ORG_UNIT_INACTIVE", "ORG_UNIT_TYPE_NOT_ALLOWED", "RANK_IN_USE", "LAST_ACTIVE_ADMIN", "USER_DEACTIVATION_BLOCKED", "HEAD_REPLACEMENT_MISMATCH", "ROLE_SYSTEM_LOCKED", "ROLE_PERMISSION_SCOPE_INVALID", "ROLE_PERMISSION_ADMIN_ONLY", "ROLE_IN_USE", "IMAGE_DIMENSIONS_TOO_LARGE", "ASSET_TYPE_TRACKING_MODE_LOCKED", "ASSET_TYPE_IN_USE", "ASSET_TYPE_INACTIVE", "ASSET_TYPE_TRACKING_MODE_MISMATCH", "ATTRIBUTE_TYPE_CHANGE_BLOCKED", "ATTRIBUTE_OPTION_IN_USE", "SUPPLIER_IN_USE", "SUPPLIER_INACTIVE", "INTERNAL_ERROR", "STORAGE_ERROR", "NOT_IMPLEMENTED" ]
+        "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "UNKNOWN_FIELD", "UNAUTHORIZED", "INVALID_CREDENTIALS", "ACCOUNT_LOCKED", "ACCOUNT_DISABLED", "SESSION_EXPIRED", "FORBIDDEN", "FIELD_GROUP_FORBIDDEN", "PASSWORD_CHANGE_REQUIRED", "ORG_UNIT_OUT_OF_SCOPE", "RESOURCE_NOT_FOUND", "METHOD_NOT_ALLOWED", "CONFLICT", "UNSUPPORTED_MEDIA_TYPE", "ORG_UNIT_CODE_DUPLICATE", "RANK_CODE_DUPLICATE", "RANK_SENIORITY_DUPLICATE", "USERNAME_DUPLICATE", "EMAIL_DUPLICATE", "ROLE_CODE_DUPLICATE", "ASSET_TYPE_CODE_DUPLICATE", "ATTRIBUTE_CODE_DUPLICATE", "SUPPLIER_CODE_DUPLICATE", "ASSET_SERIAL_DUPLICATE", "FILE_TOO_LARGE", "UNSUPPORTED_FILE_TYPE", "PASSWORD_SAME_AS_CURRENT", "USER_NOT_ACTIVE", "ORG_UNIT_COMPANY_NOT_ALLOWED", "ORG_UNIT_INVALID_PARENT_TYPE", "ORG_UNIT_PARENT_CYCLE", "ORG_UNIT_PARENT_INACTIVE", "ORG_UNIT_ROOT_IMMUTABLE", "ORG_UNIT_HEAD_NOT_ACTIVE", "ORG_UNIT_HEAD_OUTSIDE_SUBTREE", "ORG_UNIT_MOVE_DETACHES_HEAD", "ORG_UNIT_NOT_EMPTY", "ORG_UNIT_IN_USE", "ORG_UNIT_INACTIVE", "ORG_UNIT_TYPE_NOT_ALLOWED", "RANK_IN_USE", "LAST_ACTIVE_ADMIN", "USER_DEACTIVATION_BLOCKED", "HEAD_REPLACEMENT_MISMATCH", "ROLE_SYSTEM_LOCKED", "ROLE_PERMISSION_SCOPE_INVALID", "ROLE_PERMISSION_ADMIN_ONLY", "ROLE_IN_USE", "IMAGE_DIMENSIONS_TOO_LARGE", "ASSET_TYPE_TRACKING_MODE_LOCKED", "ASSET_TYPE_IN_USE", "ASSET_TYPE_INACTIVE", "ASSET_TYPE_TRACKING_MODE_MISMATCH", "ATTRIBUTE_TYPE_CHANGE_BLOCKED", "ATTRIBUTE_OPTION_IN_USE", "SUPPLIER_IN_USE", "SUPPLIER_INACTIVE", "ASSET_READ_ONLY", "BATCH_QUANTITY_LOCKED", "ASSET_DELETION_BLOCKED", "INTERNAL_ERROR", "STORAGE_ERROR", "NOT_IMPLEMENTED" ]
       },
       "ErrorDetail" : {
         "description" : "Error response with timestamp, status, error message, request path, and optional field errors",
@@ -2822,6 +3731,64 @@
       "OrgUnitType" : {
         "type" : "string",
         "enum" : [ "COMPANY", "BRANCH", "DEPARTMENT" ]
+      },
+      "PageResponseAssetListItemResponse" : {
+        "type" : "object",
+        "description" : "Paginated response with items and pagination info",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/AssetListItemResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ]
+      },
+      "PageResponseBatchGroupResponse" : {
+        "type" : "object",
+        "description" : "Paginated response with items and pagination info",
+        "properties" : {
+          "items" : {
+            "type" : "array",
+            "items" : {
+              "$ref" : "#/components/schemas/BatchGroupResponse"
+            }
+          },
+          "page" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "size" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "totalElements" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "totalPages" : {
+            "type" : "integer",
+            "format" : "int32"
+          }
+        },
+        "required" : [ "items", "page", "size", "totalElements", "totalPages" ]
       },
       "PageResponseNotificationResponse" : {
         "type" : "object",
@@ -3185,6 +4152,45 @@
         },
         "required" : [ "unreadCount" ]
       },
+      "UpdateAssetRequest" : {
+        "type" : "object",
+        "description" : "Replace technical fields of a serial asset",
+        "properties" : {
+          "attributes" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "manufacturer" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "serialNumber" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "supplierId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "technicalNote" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          },
+          "warrantyExpiryDate" : {
+            "type" : "string",
+            "format" : "date"
+          }
+        },
+        "required" : [ "attributes", "name", "serialNumber", "supplierId" ]
+      },
       "UpdateAssetTypeRequest" : {
         "type" : "object",
         "description" : "Request to update an asset type",
@@ -3243,6 +4249,42 @@
           }
         },
         "required" : [ "dataType", "displayOrder", "label" ]
+      },
+      "UpdateBatchRequest" : {
+        "type" : "object",
+        "description" : "Replace technical fields of a batch",
+        "properties" : {
+          "attributes" : {
+            "type" : "object",
+            "additionalProperties" : { }
+          },
+          "location" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "name" : {
+            "type" : "string",
+            "maxLength" : 255,
+            "minLength" : 0
+          },
+          "quantity" : {
+            "type" : "integer",
+            "format" : "int32",
+            "exclusiveMinimum" : 0,
+            "maximum" : 1000000
+          },
+          "supplierId" : {
+            "type" : "string",
+            "format" : "uuid"
+          },
+          "technicalNote" : {
+            "type" : "string",
+            "maxLength" : 2000,
+            "minLength" : 0
+          }
+        },
+        "required" : [ "attributes", "name", "quantity", "supplierId" ]
       },
       "UpdateOrgUnitRequest" : {
         "type" : "object",

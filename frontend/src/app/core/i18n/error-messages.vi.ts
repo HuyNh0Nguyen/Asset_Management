@@ -2,10 +2,13 @@ import { ErrorCode } from "@api/models";
 
 // Thiếu một mã lỗi là lỗi biên dịch - backend thêm mã thì FE buộc thêm nhãn
 export const ERROR_MESSAGES_VI: Record<ErrorCode, string> = {
+
+    // 400 - dữ liệu đầu vào
     [ErrorCode.VALIDATION_FAILED]: 'Dữ liệu nhập chưa hợp lệ, vui lòng kiểm tra lại',
     [ErrorCode.MALFORMED_REQUEST]: 'Yêu cầu không đúng định dạng',
     [ErrorCode.UNKNOWN_FIELD]: 'Yêu cầu chứa trường không được hỗ trợ',
 
+    // 401/403 - xác thực, phân quyền
     [ErrorCode.UNAUTHORIZED]: 'Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại',
     [ErrorCode.INVALID_CREDENTIALS]: 'Tên đăng nhập hoặc mật khẩu không chính xác',
     [ErrorCode.ACCOUNT_LOCKED]: 'Tài khoản tạm khóa do đăng nhập sai nhiều lần, vui lòng thử lại sau 5 phút',
@@ -14,7 +17,9 @@ export const ERROR_MESSAGES_VI: Record<ErrorCode, string> = {
     [ErrorCode.FORBIDDEN]: 'Bạn không có quyền thực hiện thao tác này',
     [ErrorCode.FIELD_GROUP_FORBIDDEN]: 'Bạn không có quyền sửa nhóm thông tin này',
     [ErrorCode.PASSWORD_CHANGE_REQUIRED]: 'Bạn cần đổi mật khẩu trước khi tiếp tục',
+    [ErrorCode.ORG_UNIT_OUT_OF_SCOPE]: 'Bạn không có quyền nhập tài sản vào đơn vị này',
 
+    // 404/405/409/415
     [ErrorCode.RESOURCE_NOT_FOUND]: 'Không tìm thấy dữ liệu yêu cầu',
     [ErrorCode.METHOD_NOT_ALLOWED]: 'Thao tác không được hỗ trợ',
     [ErrorCode.CONFLICT]: 'Dữ liệu đã được xử lý bởi thao tác khác, vui lòng tải lại',
@@ -28,7 +33,9 @@ export const ERROR_MESSAGES_VI: Record<ErrorCode, string> = {
     [ErrorCode.ASSET_TYPE_CODE_DUPLICATE]: 'Mã loại tài sản đã tồn tại',
     [ErrorCode.ATTRIBUTE_CODE_DUPLICATE]: 'Mã thuộc tính đã có trong loại này (kể cả thuộc tính đang ngừng dùng - hãy kích hoạt lại)',
     [ErrorCode.SUPPLIER_CODE_DUPLICATE]: 'Mã nhà cung cấp đã tồn tại',
+    [ErrorCode.ASSET_SERIAL_DUPLICATE]: 'Số serial đã tồn tại trong loại tài sản này (kể cả tài sản đã thanh lý)',
 
+    // 422
     [ErrorCode.FILE_TOO_LARGE]: 'Tệp vượt quá dung lượng cho phép',
     [ErrorCode.UNSUPPORTED_FILE_TYPE]: 'Chỉ nhận ảnh JPEG, PNG hoặc WebP',
     [ErrorCode.PASSWORD_SAME_AS_CURRENT]: 'Mật khẩu mới phải khác mật khẩu đang dùng',
@@ -62,7 +69,11 @@ export const ERROR_MESSAGES_VI: Record<ErrorCode, string> = {
     [ErrorCode.ATTRIBUTE_OPTION_IN_USE]: 'Lựa chọn đang được tài sản hoặc lô sử dụng nên không bỏ được',
     [ErrorCode.SUPPLIER_IN_USE]: 'Nhà cung cấp đã được tài sản, lô hoặc phiếu bảo trì tham chiếu nên không thể xóa - hãy dùng Ngừng dùng',
     [ErrorCode.SUPPLIER_INACTIVE]: 'Nhà cung cấp đã ngừng dùng, vui lòng chọn nhà cung cấp khác',
+    [ErrorCode.ASSET_READ_ONLY]: 'Tài sản đã thanh lý - chỉ xem, không sửa được',
+    [ErrorCode.BATCH_QUANTITY_LOCKED]: 'Lô đã có biến động nên không đổi được số lượng nhập',
+    [ErrorCode.ASSET_DELETION_BLOCKED]: 'Tài sản đã có biến động hoặc đã được tham chiếu - không xóa được, chỉ có thể thanh lý',
 
+    // 5xx
     [ErrorCode.INTERNAL_ERROR]: 'Hệ thống gặp lỗi, vui lòng thử lại sau',
     [ErrorCode.STORAGE_ERROR]: 'Không lưu được tệp, vui lòng thử lại sau',
     [ErrorCode.NOT_IMPLEMENTED]: 'Chức năng đang được xây dựng',

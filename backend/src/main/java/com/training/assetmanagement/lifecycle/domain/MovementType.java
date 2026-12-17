@@ -7,7 +7,7 @@ public enum MovementType {
 
     // Nhập tài sản / lô: NULL -> AVAILABLE - dòng khai sinh
     T01,
-    // Bàn giao theo phiếu đã duyệt: AVAILABLE -> ALLOCATED; bắt buc allocation_id
+    // Bàn giao theo phiếu đã duyệt: AVAILABLE -> ALLOCATED; bắt buộc allocation_id
     T02,
     // Thu hồi từ người giữ: ALLOCATED -> RECALLED; bắt buộc allocation_id
     T03,
@@ -37,6 +37,6 @@ public enum MovementType {
     // Tách lô: Dòng của lô gốc giữ nguyên trạng thái; dòng của lô mới NULL -> AVAILABLE / RECALLED
     // (khai sinh lô mới); related_batch_id trỏ chéo giữa hai lô
     BATCH_SPLIT,
-    // Kiểm ịnh kết luận không dùng được: RECALLED -> RECALLED, không đổi trạng thái; bắt buộc note
+    // Kiểm định kết luận không dùng được: RECALLED -> RECALLED, không đổi trạng thái; bắt buộc note
     INSPECTION
 }

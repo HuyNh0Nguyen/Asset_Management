@@ -1,0 +1,43 @@
+<header class="page-header">
+  <h1 class="page-title">{{ message.LIST_TITLE }}</h1>
+  @if (canCreate()) {
+    <div class="page-actions">
+      <button mat-stroked-button type="button" [routerLink]="batchNewUrl">
+        <mat-icon>add_box</mat-icon>
+        {{ message.BATCH_CREATE_TITLE }}
+      </button>
+      <button mat-flat-button type="button" [routerLink]="assetNewUrl">
+        <mat-icon>add</mat-icon>
+        {{ message.ASSET_CREATE_TITLE }}
+      </button>
+    </div>
+  }
+</header>
+
+<section class="page-card">
+  <nav mat-tab-nav-bar class="asset-tabs" [tabPanel]="tabPanel">
+    @for (tab of tabs; track tab) {
+      <a mat-tab-link [routerLink]="[]" [queryParams]="tabParams()[tab]" [active]="query().tab === tab">
+        {{ tabLabels[tab] }}
+      </a>
+    }
+  </nav>
+
+  <mat-tab-nav-panel #tabPanel>
+    <app-asset-filter-bar [query]="query()" [assetTypes]="reference.assetTypes()" [suppliers]="reference.suppliers()"
+                          [orgUnits]="reference.orgUnits()" [definitions]="definitions()"
+                          (filterChange)="applyFilter($event)" />
+
+    @if (isAssetTab()) {
+      <app-server-table [total]="store.assetTotal()" [page]="query().page" [size]="query().size"
+                        [loading]="store.loading()" [emptyText]="emptyText()" (pageChange)="changePage($event)">
+        <app-asset-table [assets]="store.assets()" [sort]="sort()" (sortChange)="changeSort($event)" />
+      </app-server-table>
+    } @else {
+      <app-server-table [total]="store.groupTotal()" [page]="query().page" [size]="query().size"
+                        [loading]="store.loading()" [emptyText]="emptyText()" (pageChange)="changePage($event)">
+        <app-batch-group-table [groups]="store.groups()" [sort]="sort()" (sortChange)="changeSort($event)" />
+      </app-server-table>
+    }
+  </mat-tab-nav-panel>
+</section>

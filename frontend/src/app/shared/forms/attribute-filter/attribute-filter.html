@@ -1,0 +1,75 @@
+<div class="attribute-filter">
+  @for (row of rows(); track row.key) {
+    @let definition = definitionOf(row);
+    <div class="attribute-filter-row">
+      <mat-form-field appearance="outline" class="attribute-filter-code">
+        <mat-label>{{ label.ATTRIBUTE }}</mat-label>
+        <mat-select [value]="row.code" (selectionChange)="setCode(row.key, $event.value)">
+          @for (item of sortedDefinitions(); track item.code) {
+            <mat-option [value]="item.code">
+              {{ item.label }}
+              @if (item.status === inactiveStatus) {
+                <span class="picker-option-muted">{{ inactiveSuffix }}</span>
+              }
+            </mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="attribute-filter-operator">
+        <mat-label>{{ label.OPERATOR }}</mat-label>
+        <mat-select [value]="row.operator" [disabled]="!row.code" (selectionChange)="setOperator(row.key, $event.value)">
+          @for (operator of operatorsOf(row); track operator) {
+            <mat-option [value]="operator">{{ operatorLabels[operator] }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      @if (definition?.dataType === DataType.DATE) {
+        <app-date-field class="attribute-filter-value" [label]="label.VALUE" [ngModel]="row.value || null"
+                        (ngModelChange)="setDate(row.key, $event)" />
+      } @else {
+        <mat-form-field appearance="outline" class="attribute-filter-value">
+          <mat-label>{{ label.VALUE }}</mat-label>
+          @switch (definition?.dataType) {
+            @case (DataType.SELECT) {
+              <mat-select [value]="row.value" (selectionChange)="setValue(row.key, $event.value)">
+                @for (option of definition?.options ?? []; track option.code) {
+                  <mat-option [value]="option.code">{{ option.label }}</mat-option>
+                }
+              </mat-select>
+            }
+            @case (DataType.BOOLEAN) {
+              <mat-select [value]="row.value" (selectionChange)="setValue(row.key, $event.value)">
+                @for (item of booleanValues; track item.value) {
+                  <mat-option [value]="item.value">{{ item.label }}</mat-option>
+                }
+              </mat-select>
+            }
+            @case (DataType.NUMBER) {
+              <input matInput type="number" inputmode="decimal" #numberInput [value]="row.value"
+                     (change)="setValue(row.key, numberInput.value)" />
+            }
+            @default {
+              <input matInput type="text" autocomplete="off" #textInput [value]="row.value" [disabled]="!row.code"
+                     (change)="setValue(row.key, textInput.value)" />
+            }
+          }
+          @if (definition?.measureUnit) {
+            <span matTextSuffix>{{ definition?.measureUnit }}</span>
+          }
+        </mat-form-field>
+      }
+
+      <button mat-icon-button type="button" class="attribute-filter-remove" [attr.aria-label]="label.REMOVE"
+              (click)="removeRow(row.key)">
+        <mat-icon>close</mat-icon>
+      </button>
+    </div>
+  }
+  <button mat-button type="button" class="attribute-filter-add" [disabled]="definitions().length === 0"
+          (click)="addRow()">
+    <mat-icon>add</mat-icon>
+    {{ label.ADD }}
+  </button>
+</div>

@@ -1,12 +1,12 @@
 <header class="page-header">
-  <div class="catalog-heading">
+  <div class="detail-heading">
     <a mat-icon-button [routerLink]="listUrl" aria-label="Quay lại danh sách loại tài sản">
       <mat-icon>arrow_back</mat-icon>
     </a>
-    <div class="catalog-heading-text">
+    <div class="detail-heading-text">
       <h1 class="page-title">{{ type()?.name ?? 'Loại tài sản' }}</h1>
       @if (type(); as current) {
-        <span class="catalog-heading-code cell-code">{{ current.code }}</span>
+        <span class="detail-heading-code cell-code">{{ current.code }}</span>
       }
     </div>
   </div>
@@ -29,7 +29,7 @@
 
 @if (type(); as current) {
   <section class="page-card">
-    <dl class="catalog-summary">
+    <dl class="detail-summary">
       <div>
         <dt>Phương thức quản lý</dt>
         <dd>{{ trackingModeLabel(current.trackingMode) }}</dd>
@@ -49,7 +49,7 @@
         </div>
       }
       @if (current.description) {
-        <div class="catalog-summary-wide">
+        <div class="detail-summary-wide">
           <dt>Mô tả</dt>
           <dd>{{ current.description }}</dd>
         </div>

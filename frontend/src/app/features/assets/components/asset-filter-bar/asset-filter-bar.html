@@ -1,0 +1,62 @@
+<div class="filter-bar asset-filter-bar">
+  <mat-form-field appearance="outline" class="page-search">
+    <mat-icon matPrefix>search</mat-icon>
+    <mat-label>{{ searchLabel() }}</mat-label>
+    <input matInput type="search" autocomplete="off" [formControl]="searchControl" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>{{ fieldLabel.TYPE }}</mat-label>
+    <mat-select [value]="query().assetTypeId" (selectionChange)="selectType($event.value)">
+      <mat-select-trigger>{{ selectedTypeName() }}</mat-select-trigger>
+      <mat-option [value]="null">{{ label.ALL }}</mat-option>
+      @for (type of typeOptions(); track type.id) {
+        <mat-option [value]="type.id">
+          <span class="picker-option-name">{{ type.name }}</span>
+          <span class="picker-option-code">{{ type.code }}</span>
+          @if (type.status === inactiveStatus) {
+            <span class="picker-option-muted">{{ inactiveSuffix }}</span>
+          }
+        </mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>{{ label.STATUS }}</mat-label>
+    <mat-select [value]="query().status" (selectionChange)="selectStatus($event.value)">
+      <mat-option [value]="null">{{ label.ALL }}</mat-option>
+      @for (status of statuses; track status) {
+        <mat-option [value]="status">{{ statusLabels[status] }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <app-org-unit-picker [formControl]="unitControl" [nodes]="orgUnits()" [mode]="unitMode"
+                       [label]="fieldLabel.MANAGING_UNIT" />
+
+  <app-supplier-picker [formControl]="supplierControl" [options]="suppliers()" [mode]="supplierMode"
+                       [label]="fieldLabel.SUPPLIER" />
+</div>
+
+<!-- Hàng phụ: hạn bảo hành, lọc thuộc tính, cuối hàng là nút xóa toàn bộ bộ lọc -->
+@if (isAssetTab() || query().assetTypeId || hasFilters()) {
+  <div class="asset-filter-more">
+    @if (isAssetTab()) {
+      <app-date-field class="asset-filter-date" [formControl]="warrantyFromControl" [label]="label.WARRANTY_FROM"
+                      [max]="query().warrantyTo" />
+      <app-date-field class="asset-filter-date" [formControl]="warrantyToControl" [label]="label.WARRANTY_TO"
+                      [min]="query().warrantyFrom" />
+    }
+    @if (query().assetTypeId) {
+      <app-attribute-filter class="asset-filter-attributes" [definitions]="definitions()" [criteria]="query().attr"
+                            (criteriaChange)="setCriteria($event)" />
+    }
+    @if (hasFilters()) {
+      <button mat-button type="button" class="filter-clear" (click)="clear()">
+        <mat-icon>filter_alt_off</mat-icon>
+        {{ label.CLEAR }}
+      </button>
+    }
+  </div>
+}

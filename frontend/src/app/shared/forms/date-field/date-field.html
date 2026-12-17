@@ -1,0 +1,20 @@
+<mat-form-field appearance="outline" class="form-field-full">
+  <mat-label>{{ label() }}</mat-label>
+  <input matInput autocomplete="off" [placeholder]="text.PLACEHOLDER" [formControl]="dateControl"
+         [matDatepicker]="picker" [min]="minDate()" [max]="maxDate()" [required]="required()"
+         [errorStateMatcher]="errorMatcher" (blur)="markTouched()" />
+  @if (hasValue() && dateControl.enabled) {
+    <button mat-icon-button matIconSuffix type="button" [attr.aria-label]="text.CLEAR" (click)="clear()">
+      <mat-icon>close</mat-icon>
+    </button>
+  }
+  <mat-datepicker-toggle matIconSuffix [for]="picker">
+    <mat-icon matDatepickerToggleIcon>calendar_month</mat-icon>
+  </mat-datepicker-toggle>
+  <mat-datepicker #picker panelClass="date-field-panel" [calendarHeaderComponent]="header" [touchUi]="isPhone()"
+                  (closed)="markTouched()" />
+  @if (hint()) {
+    <mat-hint>{{ hint() }}</mat-hint>
+  }
+  <mat-error>{{ ownError() ?? error() }}</mat-error>
+</mat-form-field>
