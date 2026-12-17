@@ -1,0 +1,96 @@
+<header class="page-header">
+  <div class="detail-heading">
+    <a mat-icon-button [routerLink]="listUrl" aria-label="Quay lại danh sách tài sản">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <div class="detail-heading-text">
+      <h1 class="page-title">{{ asset()?.name ?? message.LIST_TITLE }}</h1>
+      @if (asset(); as current) {
+        <span class="detail-heading-meta">
+          <span class="detail-heading-code cell-code">{{ current.code }}</span>
+          <app-status-chip [label]="statusLabel(current.status)" [tone]="statusTone(current.status)" />
+        </span>
+      }
+    </div>
+  </div>
+  @if (headerActions().length > 0) {
+    <div class="page-actions">
+      @for (action of headerActions(); track action) {
+        <button mat-stroked-button type="button" [class.button-danger-outline]="action === deleteAction"
+                (click)="runAction(action)">
+          <mat-icon>{{ actionIcons[action] }}</mat-icon>
+          {{ actionLabels[action] }}
+        </button>
+      }
+    </div>
+  }
+</header>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (asset(); as current) {
+  <section class="page-card">
+    <mat-tab-group class="detail-tabs" animationDuration="0ms">
+      <mat-tab label="Thông tin chung">
+        <dl class="detail-summary detail-tab-body">
+          <div>
+            <dt>{{ label.TYPE }}</dt>
+            <dd>{{ current.assetType.name }} <span class="cell-sub">{{ current.assetType.code }}</span></dd>
+          </div>
+          <div>
+            <dt>{{ label.SERIAL }}</dt>
+            <dd class="cell-code">{{ current.serialNumber }}</dd>
+          </div>
+          <div>
+            <dt>{{ label.MANUFACTURER }}</dt>
+            <dd>{{ current.manufacturer || emptyValue }}</dd>
+          </div>
+          <div>
+            <dt>{{ label.SUPPLIER }}</dt>
+            <dd>
+              {{ current.supplier.name }}
+              @if (supplierInactive()) {
+                <app-status-chip [label]="inactiveLabel" [tone]="mutedTone" />
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ label.WARRANTY }}</dt>
+            <dd>
+              @if (current.warrantyExpiryDate) {
+                <span [class.date-expired]="isPastDate(current.warrantyExpiryDate)">
+                  {{ current.warrantyExpiryDate | date: dateFormat }}
+                </span>
+              } @else {
+                {{ emptyValue }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>{{ label.MANAGING_UNIT }}</dt>
+            <dd>{{ current.managingUnit.name }}</dd>
+          </div>
+          <div>
+            <dt>Ngày nhập</dt>
+            <dd>{{ current.createdAt | date: dateTimeFormat }}</dd>
+          </div>
+          <div>
+            <dt>Cập nhật lần cuối</dt>
+            <dd>{{ current.updatedAt | date: dateTimeFormat }}</dd>
+          </div>
+        </dl>
+      </mat-tab>
+
+      <mat-tab label="Kỹ thuật">
+        <div class="detail-tab-body">
+          <h2 class="section-title">Thuộc tính</h2>
+          <app-attribute-value-list [definitions]="definitions()" [values]="current.attributes" />
+          <h2 class="section-title">{{ label.TECHNICAL_NOTE }}</h2>
+          <p class="technical-note">{{ current.technicalNote || message.NO_TECHNICAL_NOTE }}</p>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </section>
+}

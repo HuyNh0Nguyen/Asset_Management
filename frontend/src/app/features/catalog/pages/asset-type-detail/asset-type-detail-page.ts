@@ -19,7 +19,6 @@ import { AttributeDefinitionDialogData } from "../../components/attibute-option-
 import { AttributeDefinitionDialog } from "../../components/attribute-definition-dialog/attribute-definition-dialog";
 import { AssetTypeActions } from "../../data/asset-type-actions";
 import { AssetTypeDetailStore } from "../../data/asset-type-detail.store";
-import { CatalogActionOutcome, confirmAndRun, needsReload } from "../../data/catalog-action";
 import { ASSET_TYPE_ACTION_ICONS, ASSET_TYPE_MENU_ACTIONS, ATTRIBUTE_ACTION_ICONS, ATTRIBUTE_MENU_ACTIONS, AttributeColumn, attributeDataTypeLabel, CatalogBreakpoint, catalogStatusLabel, catalogStatusTone, DESKTOP_ATTRIBUTE_COLUMNS, PHONE_ATTRIBUTE_COLUMNS, trackingModeLabel } from "../../data/catalog-ui";
 import { sortDefinitions } from "@shared/forms/dynamic-attribute-form/attribute-form.utils";
 import { DynamicAttributeForm } from "@shared/forms/dynamic-attribute-form/dynamic-attribute-form";
@@ -27,6 +26,7 @@ import { appDialogConfig, DialogWidth } from "@shared/ui/dialog/app-dialog-confi
 import { StatusChip } from "@shared/ui/status-chip/status-chip";
 import { ToastService } from "@shared/ui/toast/toast.service";
 import { map, Observable } from "rxjs";
+import { ActionOutcome, confirmAndRun, needsReload } from "@shared/ui/confirm-dialog/confirm-and-run";
 
 // Trang riêng theo :id (khuôn role-editor): thông tin loại + bảng thuộc tính + xem trước form nhập
 @Component({
@@ -131,7 +131,7 @@ export class AssetTypeDetailPage {
                 return;
             case AssetTypeAction.DELETE:
                 this.typeActions.delete(type).subscribe((outcome) => {
-                    if (outcome === CatalogActionOutcome.DONE) {
+                    if (outcome === ActionOutcome.DONE) {
                         void this.router.navigateByUrl(AppUrl.ASSET_TYPES);
                     } else {
                         this.reloadIfNeeded(outcome);
@@ -190,7 +190,7 @@ export class AssetTypeDetailPage {
         }, request, successMessage).subscribe((outcome) => this.reloadIfNeeded(outcome));
     }
 
-    private reloadIfNeeded(outcome: CatalogActionOutcome): void {
+    private reloadIfNeeded(outcome: ActionOutcome): void {
         if (needsReload(outcome)) {
             this.store.reload();
         }

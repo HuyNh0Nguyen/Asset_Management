@@ -147,10 +147,105 @@ $sort-unsorted-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
   width: 100%;
 }
 
+// ---------- ô trong bảng (dùng chung mọi danh sách) ----------
+.row-clickable {
+  cursor: pointer;
+}
+
+.row-clickable:hover .mat-mdc-cell {
+  background: var(--app-primary-soft);
+}
+
+.cell-primary {
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.cell-sub {
+  display: block;
+  font: var(--mat-sys-body-small);
+  color: var(--app-text-muted);
+}
+
+.cell-muted {
+  color: var(--app-text-muted);
+}
+
+.cell-icon {
+  color: var(--app-info);
+  vertical-align: middle;
+}
+
+.cell-nowrap {
+  white-space: nowrap;
+}
+
+// ---------- đầu trang chi tiết ----------
+.detail-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.detail-heading-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.detail-heading-code {
+  font: var(--mat-sys-body-small);
+  color: var(--app-text-muted);
+}
+
+// Mã + chip trạng thái dưới tiêu đề
+.detail-heading-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+
+.detail-summary {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px 24px;
+  margin: 0;
+
+  dt {
+    font: var(--mat-sys-body-small);
+    color: var(--app-text-muted);
+  }
+
+  dd {
+    margin: 4px 0 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+}
+
+.detail-summary-wide {
+  grid-column: 1 / -1;
+}
+
+.section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
 // iPad dọc trở xuống: ô tìm kiếm giãn hết hàng
 @media (max-width: 1023.98px) {
   .page-search {
     max-width: none;
+  }
+
+  .detail-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -166,5 +261,9 @@ $sort-unsorted-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/200
 
   .page-search {
     flex-basis: 100%;
+  }
+
+  .detail-summary {
+    grid-template-columns: 1fr;
   }
 }

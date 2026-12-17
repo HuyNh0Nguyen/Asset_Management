@@ -1,11 +1,11 @@
 import { MatDialog } from "@angular/material/dialog";
-import { confirmAction } from "@shared/ui/confirm-dialog/confirm-dialog";
-import { ConfirmDialogData } from "@shared/ui/confirm-dialog/confirm-dialog.model";
-import { ToastService } from "@shared/ui/toast/toast.service";
+import { ToastService } from "../toast/toast.service";
+import { ConfirmDialogData } from "./confirm-dialog.model";
 import { catchError, map, Observable, of, switchMap, tap } from "rxjs";
+import { confirmAction } from "./confirm-dialog";
 
 // Kết quả của một thao tác có xác nhận
-export enum CatalogActionOutcome {
+export enum ActionOutcome {
     DONE = 'DONE',
     // Lỗi đã được error.interceptor toast - bên gọi nạp lại
     FAILED = 'FAILED',
@@ -19,22 +19,22 @@ export function confirmAndRun(
     data: ConfirmDialogData,
     request: () => Observable<unknown>,
     successMessage: string,
-): Observable<CatalogActionOutcome> {
+): Observable<ActionOutcome> {
     return confirmAction(dialog, data).pipe(
         switchMap((confirmed) => {
             if (!confirmed) {
-                return of(CatalogActionOutcome.CANCELLED);
+                return of(ActionOutcome.CANCELLED);
             }
             return request().pipe(
                 tap(() => toast.success(successMessage)),
-                map(() => CatalogActionOutcome.DONE),
-                catchError(() => of(CatalogActionOutcome.FAILED)),
+                map(() => ActionOutcome.DONE),
+                catchError(() => of(ActionOutcome.FAILED)),
             );
         }),
     );
 }
 
-// Nạp lại trù khi người dùng hủy
-export function needsReload(outcome: CatalogActionOutcome): boolean {
-    return outcome !== CatalogActionOutcome.CANCELLED;
+// Nạp lại trừ khi người dùng hủy
+export function needsReload(outcome: ActionOutcome): boolean {
+    return outcome !== ActionOutcome.CANCELLED;
 }

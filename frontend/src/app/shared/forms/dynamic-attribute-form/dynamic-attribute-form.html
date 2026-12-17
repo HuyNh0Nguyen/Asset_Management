@@ -16,6 +16,8 @@
             </mat-radio-group>
             @if (control.touched && control.hasError('required')) {
               <span class="attribute-error">Vui lòng chọn {{ definition.label }}</span>
+            } @else if (control.touched && control.hasError(ErrorKey.SERVER)) {
+              <span class="attribute-error">{{ serverMessage(control) }}</span>
             }
           </div>
         }
@@ -32,23 +34,23 @@
             </mat-select>
             @if (control.hasError('required')) {
               <mat-error>Vui lòng chọn {{ definition.label }}</mat-error>
+            } @else if (control.hasError(ErrorKey.SERVER)) {
+              <mat-error>{{ serverMessage(control) }}</mat-error>
             }
           </mat-form-field>
+        }
+        @case (DataType.DATE) {
+          <app-date-field [formControl]="control" [label]="definition.label" [required]="definition.required"
+                          [error]="dateError(control, definition.label)" />
         }
         @default {
           <mat-form-field appearance="outline">
             <mat-label>{{ definition.label }}</mat-label>
-            @switch (definition.dataType) {
-              @case (DataType.NUMBER) {
-                <input matInput type="number" inputmode="decimal" [formControl]="control" [required]="definition.required" />
-              }
-              @case (DataType.DATE) {
-                <input matInput type="date" [formControl]="control" [required]="definition.required" />
-              }
-              @default {
-                <input matInput type="text" [formControl]="control" [required]="definition.required"
-                       [maxlength]="textMaxLength" />
-              }
+            @if (definition.dataType === DataType.NUMBER) {
+              <input matInput type="number" inputmode="decimal" [formControl]="control" [required]="definition.required" />
+            } @else {
+              <input matInput type="text" [formControl]="control" [required]="definition.required"
+                     [maxlength]="textMaxLength" />
             }
             @if (definition.measureUnit) {
               <span matTextSuffix>{{ definition.measureUnit }}</span>
@@ -60,7 +62,7 @@
             } @else if (control.hasError(ErrorKey.MAX_LENGTH)) {
               <mat-error>{{ definition.label }} tối đa {{ textMaxLength }} ký tự</mat-error>
             } @else if (control.hasError(ErrorKey.SERVER)) {
-              <mat-error>{{ definition.label }} không hợp lệ</mat-error>
+              <mat-error>{{ serverMessage(control) }}</mat-error>
             }
           </mat-form-field>
         }

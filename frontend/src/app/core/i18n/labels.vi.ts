@@ -1,4 +1,4 @@
-import { AssetTypeAction, AttributeDataType, AttributeDefinitionAction, AttributeHolderKind, CatalogStatus, DataScope, OrgUnitAction, OrgUnitBlockerKind, OrgUnitStatus, OrgUnitType, Permission, RoleAction, SupplierAction, TrackingMode, UserAction, UserBlockerKind, UserStatus } from "@api/models";
+import { AssetAction, AssetStatus, AssetTypeAction, AttributeDataType, AttributeDefinitionAction, AttributeHolderKind, BatchAction, CatalogStatus, DataScope, OrgUnitAction, OrgUnitBlockerKind, OrgUnitStatus, OrgUnitType, Permission, RoleAction, SupplierAction, TrackingMode, UserAction, UserBlockerKind, UserStatus } from "@api/models";
 
 // Nhãn tiếng Việt cho enum - khai bằng Record để thiếu nhãn là lỗi biên dịch
 export const ATTRIBUTE_DATA_TYPE_LABELS: Record<AttributeDataType, string> = {
@@ -156,4 +156,23 @@ export const SUPPLIER_ACTION_LABELS: Record<SupplierAction, string> = {
 export const ATTRIBUTE_HOLDER_KIND_LABELS: Record<AttributeHolderKind, string> = {
     [AttributeHolderKind.ASSET]: 'Tài sản cá biệt',
     [AttributeHolderKind.BATCH]: 'Lô tài sản',
+};
+
+export const ASSET_STATUS_LABELS: Record<AssetStatus, string> = {
+    [AssetStatus.AVAILABLE]: 'Sẵn sàng',
+    [AssetStatus.ALLOCATED]: 'Đang cấp phát',
+    [AssetStatus.IN_MAINTENANCE]: 'Bảo trì',
+    [AssetStatus.RECALLED]: 'Thu hồi',
+    [AssetStatus.DISPOSED]: 'Thanh lý',
+};
+
+export const ASSET_ACTION_LABELS: Record<AssetAction, string> = {
+    [AssetAction.EDIT]: 'Sửa',
+    [AssetAction.DELETE]: 'Xóa nhập nhầm',
+};
+
+export const BATCH_ACTION_LABELS: Record<BatchAction, string> = {
+    [BatchAction.EDIT]: 'Sửa',
+    [BatchAction.CHANGE_QUANTITY]: 'Đổi số lượng nhập',
+    [BatchAction.DELETE]: 'Xóa nhập nhầm',
 };

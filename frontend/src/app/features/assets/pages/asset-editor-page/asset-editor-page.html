@@ -1,0 +1,118 @@
+<header class="page-header">
+  <div class="detail-heading">
+    <a mat-icon-button [routerLink]="backUrl" aria-label="Quay lại">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <div class="detail-heading-text">
+      <h1 class="page-title">{{ title }}</h1>
+      @if (asset(); as current) {
+        <span class="detail-heading-code cell-code">{{ current.code }}</span>
+      }
+    </div>
+  </div>
+</header>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+<form [formGroup]="form" (ngSubmit)="submit(false)">
+  <section class="page-card">
+    <h2 class="section-title">Thông tin chung</h2>
+
+    @if (asset(); as current) {
+      <dl class="detail-summary editor-fixed">
+        <div>
+          <dt>{{ label.TYPE }}</dt>
+          <dd>{{ current.assetType.name }} <span class="cell-sub">{{ current.assetType.code }}</span></dd>
+        </div>
+        <div>
+          <dt>{{ label.MANAGING_UNIT }}</dt>
+          <dd>{{ current.managingUnit.name }}</dd>
+        </div>
+        <div>
+          <dt>Trạng thái</dt>
+          <dd><app-status-chip [label]="statusLabel(current.status)" [tone]="statusTone(current.status)" /></dd>
+        </div>
+      </dl>
+    }
+
+    <div class="form-grid">
+      @if (isCreate) {
+        <mat-form-field appearance="outline">
+          <mat-label>{{ label.TYPE }}</mat-label>
+          <mat-select formControlName="assetTypeId" required>
+            <mat-select-trigger>{{ typeName(controls.assetTypeId.value) }}</mat-select-trigger>
+            @for (type of typeOptions(); track type.id) {
+              <mat-option [value]="type.id">
+                <span class="picker-option-name">{{ type.name }}</span>
+                <span class="picker-option-code">{{ type.code }}</span>
+              </mat-option>
+            }
+          </mat-select>
+          @if (noTypeOption()) {
+            <mat-hint>{{ message.NO_TYPE }}</mat-hint>
+          }
+          <mat-error>{{ errorOf(controls.assetTypeId, label.TYPE, verb.PICK) }}</mat-error>
+        </mat-form-field>
+      }
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ label.NAME }}</mat-label>
+        <input matInput formControlName="name" required [maxlength]="nameMaxLength" />
+        <mat-error>{{ errorOf(controls.name, label.NAME) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ label.SERIAL }}</mat-label>
+        <input #serialInput matInput formControlName="serialNumber" required autocomplete="off"
+               [maxlength]="serialMaxLength" />
+        <mat-hint>{{ message.SERIAL_HINT }}</mat-hint>
+        <mat-error>{{ errorOf(controls.serialNumber, label.SERIAL) }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ label.MANUFACTURER }}</mat-label>
+        <input matInput formControlName="manufacturer" [maxlength]="nameMaxLength" />
+        <mat-error>{{ errorOf(controls.manufacturer, label.MANUFACTURER) }}</mat-error>
+      </mat-form-field>
+
+      <app-date-field formControlName="warrantyExpiryDate" [label]="label.WARRANTY"
+                      [error]="controls.warrantyExpiryDate.touched ? errorOf(controls.warrantyExpiryDate, label.WARRANTY) : ''" />
+
+      <app-supplier-picker formControlName="supplierId" [options]="reference.suppliers()"
+                           [currentId]="asset()?.supplier?.id ?? null" [label]="label.SUPPLIER" [hint]="supplierHint()"
+                           [error]="controls.supplierId.touched ? errorOf(controls.supplierId, label.SUPPLIER, verb.PICK) : ''" />
+
+      @if (isCreate) {
+        <app-org-unit-picker formControlName="managingUnitId" [nodes]="reference.orgUnits()"
+                             [selectable]="reference.unitSelectable()" [label]="label.MANAGING_UNIT" [hint]="unitHint()"
+                             [error]="controls.managingUnitId.touched ? errorOf(controls.managingUnitId, label.MANAGING_UNIT, verb.PICK) : ''" />
+      }
+
+      <mat-form-field appearance="outline" class="form-grid-wide">
+        <mat-label>{{ label.TECHNICAL_NOTE }}</mat-label>
+        <textarea matInput formControlName="technicalNote" rows="3" [maxlength]="noteMaxLength"></textarea>
+        <mat-error>{{ errorOf(controls.technicalNote, label.TECHNICAL_NOTE) }}</mat-error>
+      </mat-form-field>
+    </div>
+  </section>
+
+  <section class="page-card">
+    <h2 class="section-title">Thuộc tính kỹ thuật</h2>
+    @if (attributes.typeId()) {
+      <app-dynamic-attribute-form [definitions]="attributes.definitions()" [values]="attributes.values()"
+                                  [group]="attributes.group" />
+    } @else {
+      <p class="page-hint">{{ message.PICK_TYPE_FIRST }}</p>
+    }
+  </section>
+
+  <div class="editor-actions">
+    <a mat-button [routerLink]="backUrl">Hủy</a>
+    @if (isCreate) {
+      <button mat-stroked-button type="button" [disabled]="submitting()" (click)="submit(true)">Lưu và nhập tiếp</button>
+    }
+    <button mat-flat-button type="submit" [disabled]="submitting() || (!isCreate && !asset())">Lưu</button>
+  </div>
+</form>

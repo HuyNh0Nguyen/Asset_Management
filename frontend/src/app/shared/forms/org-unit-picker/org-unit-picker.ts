@@ -1,9 +1,11 @@
 import { ChangeDetectionStrategy, Component, computed, effect, forwardRef, input, signal, untracked } from "@angular/core";
 import { ControlValueAccessor, FormControl, NG_VALUE_ACCESSOR, ReactiveFormsModule } from "@angular/forms";
 import { MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger } from "@angular/material/autocomplete";
-import { MatOption } from "@angular/material/core";
-import { MatFormField, MatHint, MatLabel } from "@angular/material/form-field";
+import { ErrorStateMatcher, MatOption } from "@angular/material/core";
+import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from "@angular/material/form-field";
+import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
+import { togglePickerPanel } from "../picker-panel";
 import { OrgUnitPickerMode, OrgUnitPickerOption, OrgUnitSelectable } from "./org-unit-picker.model";
 import { OrgUnitNodeResponse, OrgUnitStatus } from "@api/models";
 import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
@@ -19,7 +21,19 @@ const BASE_PADDING_PX = 16;
 // Không gọi API: bên dùng tự nạp và truyền nodes
 @Component({
     selector: 'app-org-unit-picker',
-    imports: [ReactiveFormsModule, MatFormField, MatLabel, MatHint, MatInput, MatAutocomplete, MatAutocompleteTrigger, MatOption],
+    imports: [
+        ReactiveFormsModule,
+        MatFormField,
+        MatLabel,
+        MatHint,
+        MatError,
+        MatSuffix,
+        MatIcon,
+        MatInput,
+        MatAutocomplete,
+        MatAutocompleteTrigger,
+        MatOption,
+    ],
     templateUrl: './org-unit-picker.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [{ provide: NG_VALUE_ACCESSOR, useExisting: forwardRef(() => OrgUnitPicker), multi: true }],
@@ -31,9 +45,13 @@ export class OrgUnitPicker implements ControlValueAccessor {
     readonly selectable = input<OrgUnitSelectable>(() => true);
     readonly label = input('Đơn vị');
     readonly hint = input('');
+    // Câu lỗi do màn hình cha quyết định (bắt buộc, lỗi server...); rỗng = không lỗi
+    readonly error = input('');
 
     // Chỉ hiển thị danh sách cây khi người dùng tương tác vào ô tìm kiếm
     protected readonly initialized = signal(false);
+    // Viền đỏ + câu lỗi nằm trong vùng subscript của chính ô, thay cho <p> bên ngoài
+    protected readonly errorMatcher: ErrorStateMatcher = { isErrorState: () => this.error() !== '' };
 
     // Ô nhập: chuỗi khi đang gõ, nút khi đã chọn
     protected readonly textControl = new FormControl<string | OrgUnitNodeResponse | null>('');
@@ -100,6 +118,11 @@ export class OrgUnitPicker implements ControlValueAccessor {
         if (!this.initialized()) {
             this.initialized.set(true);
         }
+    }
+
+    protected togglePanel(trigger: MatAutocompleteTrigger): void {
+        this.initPicker();
+        togglePickerPanel(trigger, this.textControl.disabled);
     }
 
     protected onSelected(event: MatAutocompleteSelectedEvent): void {

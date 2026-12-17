@@ -120,6 +120,15 @@ app-blocker-list {
   color: var(--app-text-muted);
 }
 
+// Mũi tên ▾ cuối ô (giống mat-select): báo ô này có danh sách để chọn, bấm để mở / đóng
+.picker-arrow {
+  cursor: pointer;
+}
+
+.mat-form-field-disabled .picker-arrow {
+  cursor: default;
+}
+
 // ---------- thao tác nguy hiểm ----------
 .button-danger {
   --mat-button-filled-container-color: var(--app-error);
@@ -179,4 +188,149 @@ app-blocker-list {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+
+// ---------- supplier-picker, attribute-filter ----------
+app-supplier-picker,
+app-attribute-filter {
+  display: block;
+}
+
+.attribute-filter {
+  display: flex;
+  flex-direction: column;
+}
+
+.attribute-filter-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 1fr) minmax(120px, 160px) minmax(160px, 1fr) auto;
+  grid-template-areas: 'code operator value remove';
+  gap: 0 12px;
+  align-items: start;
+
+  .mat-mdc-form-field {
+    width: 100%;
+  }
+}
+
+.attribute-filter-code {
+  grid-area: code;
+}
+
+.attribute-filter-operator {
+  grid-area: operator;
+}
+
+.attribute-filter-value {
+  grid-area: value;
+}
+
+.attribute-filter-remove {
+  grid-area: remove;
+  margin-top: 8px;
+}
+
+.attribute-filter-add {
+  align-self: flex-start;
+}
+
+// ---------- attribute-value-list (nền là .detail-summary) ----------
+.attribute-value-list {
+  margin-bottom: 16px;
+}
+
+.attribute-value-empty dd {
+  font-weight: 400;
+  font-style: italic;
+  color: var(--app-text-muted);
+}
+
+// Bắt buộc mà chưa nhập (thuộc tính bắt buộc mới thêm vào loại - §0.4)
+.attribute-value-required dd {
+  color: var(--app-warning);
+}
+
+.attribute-value-tag {
+  margin-left: 4px;
+  font: var(--mat-sys-label-small);
+  color: var(--app-text-muted);
+}
+
+// ---------- date-field ----------
+app-date-field {
+  display: block;
+
+  // Nút xóa + nút lịch chung một suffix: giữ một hàng, ô nhập co lại thay vì đẩy nút xuống dòng
+  .mat-mdc-form-field-icon-suffix {
+    display: flex;
+    align-items: center;
+  }
+}
+
+// Lịch bật ra: bo góc, màu theo token của dự án
+.date-field-panel {
+  --mat-datepicker-calendar-container-shape: var(--app-radius);
+  --mat-datepicker-calendar-container-touch-shape: var(--app-radius);
+  --mat-datepicker-calendar-date-selected-state-background-color: var(--app-primary);
+  --mat-datepicker-calendar-date-selected-state-text-color: var(--app-surface);
+  --mat-datepicker-calendar-date-today-outline-color: var(--app-primary);
+  --mat-datepicker-calendar-date-hover-state-background-color: var(--app-primary-soft);
+  --mat-datepicker-calendar-date-focus-state-background-color: var(--app-primary-soft);
+  --mat-datepicker-calendar-body-label-text-color: var(--app-text-muted);
+
+  // Hàng kẻ dưới tên thứ: M3 để màu trong suốt nên chỉ còn là khoảng trống 9px thừa
+  .mat-calendar-table-header-divider {
+    display: none;
+  }
+
+  .mat-calendar-table-header th {
+    padding: 0;
+  }
+}
+
+// Dạng bật xuống (không phải hộp thoại trên điện thoại): rộng hơn mặc định 296px
+// để "Tháng 12 năm 2026" và "Hôm nay" nằm trên một dòng
+.mat-datepicker-content:not(.mat-datepicker-content-touch) {
+  .date-field-panel {
+    width: 368px;
+  }
+
+  .date-header .mat-mdc-button {
+    white-space: nowrap;
+  }
+}
+
+// Đầu lịch tùy biến: tiêu đề | Hôm nay | ‹ ›
+.date-header {
+  --mat-button-text-horizontal-padding: 8px;
+  --mat-button-text-with-icon-horizontal-padding: 8px;
+
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px 0;
+}
+
+.date-header-period {
+  flex: 1 1 auto;
+  min-width: 0;
+  justify-content: flex-start;
+}
+
+.date-header-today {
+  --mat-button-text-label-text-color: var(--app-primary);
+}
+
+// Điện thoại: thuộc tính / điều kiện / giá trị xếp dọc, nút bỏ bên phải
+@media (max-width: 599.98px) {
+  .attribute-filter-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'code remove'
+      'operator remove'
+      'value remove';
+    padding-bottom: 8px;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--app-border);
+  }
 }

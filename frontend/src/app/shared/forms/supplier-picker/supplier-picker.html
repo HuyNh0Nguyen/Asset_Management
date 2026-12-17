@@ -1,0 +1,24 @@
+<mat-form-field appearance="outline" class="form-field-full">
+  <mat-label>{{ label() }}</mat-label>
+  <input #supplierTrigger="matAutocompleteTrigger" matInput type="text" autocomplete="off" placeholder="Gõ tên hoặc mã để tìm"
+         [formControl]="textControl" [matAutocomplete]="supplierAuto" [errorStateMatcher]="errorMatcher"
+         (blur)="onBlur()" />
+  <mat-icon matIconSuffix class="picker-arrow" aria-hidden="true" (click)="togglePanel(supplierTrigger)">arrow_drop_down</mat-icon>
+  <mat-autocomplete #supplierAuto="matAutocomplete" [displayWith]="displayWith" (optionSelected)="onSelected($event)">
+    @for (option of visibleOptions(); track option.id) {
+      <mat-option [value]="option">
+        <span class="picker-option-name">{{ option.name }}</span>
+        <span class="picker-option-code">{{ option.code }}</span>
+        @if (option.status === inactiveStatus) {
+          <span class="picker-option-muted">{{ inactiveSuffix }}</span>
+        }
+      </mat-option>
+    } @empty {
+      <mat-option disabled>Không có nhà cung cấp phù hợp</mat-option>
+    }
+  </mat-autocomplete>
+  @if (hint()) {
+    <mat-hint>{{ hint() }}</mat-hint>
+  }
+  <mat-error>{{ error() }}</mat-error>
+</mat-form-field>

@@ -45,17 +45,6 @@ export const USERNAME_PATTERN = /^[a-z0-9._-]{3,50}$/;
 export const USER_TEXT_MAX_LENGTH = 255;
 export const SEARCH_DEBOUNCE_MS = 300;
 
-// Tên trường trong fieldErrors của 400
-export enum UserFormField {
-    USERNAME = 'username',
-    EMAIL = 'email',
-    FULL_NAME = 'fullName',
-    PHONE_NUMBER = 'phoneNumber',
-    ORG_UNIT_ID = 'orgUnitId',
-    RANK_ID = 'rankId',
-    ROLE_IDS = 'roleIds',
-}
-
 export enum UserFormErrorKey {
     DUPLICATE = 'duplicate',
     SERVER = 'server',

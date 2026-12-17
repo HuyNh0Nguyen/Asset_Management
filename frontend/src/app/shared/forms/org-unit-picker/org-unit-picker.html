@@ -1,8 +1,9 @@
 <mat-form-field appearance="outline" class="form-field-full" (click)="initPicker()">
   <mat-label>{{ label() }}</mat-label>
-  <input matInput type="text" autocomplete="off" placeholder="Gõ tên hoặc mã để tìm"
-         [formControl]="textControl" [matAutocomplete]="unitAuto"
+  <input #unitTrigger="matAutocompleteTrigger" matInput type="text" autocomplete="off" placeholder="Gõ tên hoặc mã để tìm"
+         [formControl]="textControl" [matAutocomplete]="unitAuto" [errorStateMatcher]="errorMatcher"
          (click)="initPicker()" (keydown)="initPicker()" (blur)="onBlur()" />
+  <mat-icon matIconSuffix class="picker-arrow" aria-hidden="true" (click)="togglePanel(unitTrigger)">arrow_drop_down</mat-icon>
   <mat-autocomplete #unitAuto="matAutocomplete" [displayWith]="displayWith" (optionSelected)="onSelected($event)">
     @for (option of options(); track option.node.id) {
       <mat-option [value]="option.node" [disabled]="!option.selectable"
@@ -22,4 +23,5 @@
   @if (hint()) {
     <mat-hint>{{ hint() }}</mat-hint>
   }
+  <mat-error>{{ error() }}</mat-error>
 </mat-form-field>

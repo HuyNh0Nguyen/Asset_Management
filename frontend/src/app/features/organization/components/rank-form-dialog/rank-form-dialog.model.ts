@@ -4,10 +4,3 @@ import { RankResponse } from "@api/models";
 export interface RankFormDialogData {
     rank?: RankResponse;
 }
-
-// Tên trường trong fieldErrors của 400
-export enum RankFormField {
-    CODE = 'code',
-    NAME = 'name',
-    SENIORITY = 'seniority',
-}

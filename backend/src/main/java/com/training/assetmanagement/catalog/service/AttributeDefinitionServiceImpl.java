@@ -124,12 +124,12 @@ public class AttributeDefinitionServiceImpl implements AttributeDefinitionServic
     }
 
     // Không điều kiện: Ngừng dùng chỉ ẩn khỏi form, giá trị cũ vẫn giữ
-    private void changeStatus(UUID assetTypeId, UUID attributeID, AttributeDefinitionAction action,
+    private void changeStatus(UUID assetTypeId, UUID attributeId, AttributeDefinitionAction action,
                               CatalogStatus from, CatalogStatus to) {
         AssetType type = lockType(assetTypeId);
-        AttributeDefinition definition = findDefinition(assetTypeId, assetTypeId);
+        AttributeDefinition definition = findDefinition(assetTypeId, attributeId);
         AttributeDefinitionRules.require(action, definition, true);
-        if (attributeDefinitionRepository.updateStatus(assetTypeId, from, to, currentActor.get().userId(),
+        if (attributeDefinitionRepository.updateStatus(attributeId, from, to, currentActor.get().userId(),
             LocalDateTime.now(clock)) == 0) {
             throw new BusinessException(ErrorCode.CONFLICT);
         }

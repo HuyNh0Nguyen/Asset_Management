@@ -5,12 +5,12 @@ import { ToastService } from "@shared/ui/toast/toast.service";
 import { AssetTypeAction, AssetTypeResponse } from "@api/models";
 import { Observable } from "rxjs";
 import { appDialogConfig, DialogWidth } from "@shared/ui/dialog/app-dialog-config";
-import { CatalogActionOutcome, confirmAndRun } from "./catalog-action";
 import { CatalogMessage, confirmTarget } from "../catalog-messages";
 import { ASSET_TYPE_ACTION_LABELS } from "@core/i18n/labels.vi";
 import { ConfirmTone } from "@shared/ui/confirm-dialog/confirm-dialog.model";
 import { AssetTypeFormDialog } from "../components/asset-type-form-dialog/asset-type-form-dialog";
 import { AssetTypeFormDialogData, AssetTypeFormResult } from "../components/asset-type-form-dialog/asset-type-form-dialog.model";
+import { ActionOutcome, confirmAndRun } from "@shared/ui/confirm-dialog/confirm-and-run";
 
 // Luồng thao tác trên loại dùng chung cho trang danh sách và trang chi tiết
 @Injectable()
@@ -29,7 +29,7 @@ export class AssetTypeActions {
             .afterClosed();
     }
 
-    deactivate(type: AssetTypeResponse): Observable<CatalogActionOutcome> {
+    deactivate(type: AssetTypeResponse): Observable<ActionOutcome> {
         return confirmAndRun(this.dialog, this.toast, {
             title: CatalogMessage.ASSET_TYPE_DEACTIVATE_TITLE,
             message: `Ngừng dùng loại ${confirmTarget(type.name, type.code)}? ${CatalogMessage.ASSET_TYPE_DEACTIVATE_NOTE}`,
@@ -37,7 +37,7 @@ export class AssetTypeActions {
         }, () => this.store.deactivate(type.id), CatalogMessage.ASSET_TYPE_DEACTIVATED);
     }
 
-    reactivate(type: AssetTypeResponse): Observable<CatalogActionOutcome> {
+    reactivate(type: AssetTypeResponse): Observable<ActionOutcome> {
         return confirmAndRun(this.dialog, this.toast, {
             title: CatalogMessage.ASSET_TYPE_REACTIVATE_TITLE,
             message: `Kích hoạt lại loại ${confirmTarget(type.name, type.code)}? ${CatalogMessage.REACTIVATE_NOTE}`,
@@ -45,7 +45,7 @@ export class AssetTypeActions {
         }, () => this.store.reactivate(type.id), CatalogMessage.ASSET_TYPE_REACTIVATED);
     }
 
-    delete(type: AssetTypeResponse): Observable<CatalogActionOutcome> {
+    delete(type: AssetTypeResponse): Observable<ActionOutcome> {
         return confirmAndRun(this.dialog, this.toast, {
             title: CatalogMessage.ASSET_TYPE_DELETE_TITLE,
             message: `Xóa vĩnh viễn loại ${confirmTarget(type.name, type.code)}? ${CatalogMessage.ASSET_TYPE_DELETE_NOTE}`,

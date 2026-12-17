@@ -13,10 +13,10 @@ import { UsersStore } from "../../data/users.store";
 import { SessionStore } from "@core/auth/session.store";
 import { ToastService } from "@shared/ui/toast/toast.service";
 import { UserFormDialogData, UserFormMode } from "./user-form-dialog.model";
-import { PHONE_PATTERN, USER_TEXT_MAX_LENGTH, UserFormErrorKey, UserFormField, USERNAME_PATTERN } from "../../data/user-ui";
+import { PHONE_PATTERN, USER_TEXT_MAX_LENGTH, UserFormErrorKey, USERNAME_PATTERN } from "../../data/user-ui";
 import { userCreatedMessage, UserMessage } from "../../user-messages";
 import { OrgUnitSelectable } from "@shared/forms/org-unit-picker/org-unit-picker.model";
-import { ErrorCode, FieldErrorDetail, OrgUnitRefResponse, OrgUnitType, RoleResponse, UserResponse } from "@api/models";
+import { ErrorCode, OrgUnitRefResponse, OrgUnitType, RoleResponse, UserResponse } from "@api/models";
 import { createHeadReplacementForm, syncHeadReplacementForm, toHeadReplacements } from "../../data/head-replacement-form";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { catchError, distinctUntilChanged, filter, finalize, map, Observable, of, switchMap, tap } from "rxjs";
@@ -25,6 +25,7 @@ import { ERROR_MESSAGES_VI } from "@core/i18n/error-messages.vi";
 import { describeHttpError } from "@core/http/http-error-message";
 import { confirmAction } from "@shared/ui/confirm-dialog/confirm-dialog";
 import { ConfirmTone } from "@shared/ui/confirm-dialog/confirm-dialog.model";
+import { applyFieldErrors } from "@shared/forms/field-errors";
 
 // Thêm / sửa người dùng. Sửa: đổi đơn vị của một trưởng đơn vị -> bắt chọn trưởng thay
 @Component({
@@ -275,7 +276,7 @@ export class UserFormDialog {
                 this.headPanel()?.reloadCandidates();
                 return;
             case ErrorCode.VALIDATION_FAILED:
-                this.applyFieldErrors(fieldErrors);
+                applyFieldErrors(this.form, fieldErrors, {}, UserFormErrorKey.SERVER);
                 return;
             case ErrorCode.USER_NOT_ACTIVE:
             case ErrorCode.CONFLICT:
@@ -287,22 +288,5 @@ export class UserFormDialog {
             default:
                 this.toast.error(describeHttpError(error));
         }
-    }
-
-    // fieldErrors của 400 gắn vào ô; không hiển thị message tiếng Anh của server
-    private applyFieldErrors(fieldErrors: FieldErrorDetail[]): void {
-        const controls: Record<UserFormField, AbstractControl> = {
-            [UserFormField.USERNAME]: this.form.controls.username,
-            [UserFormField.EMAIL]: this.form.controls.email,
-            [UserFormField.FULL_NAME]: this.form.controls.fullName,
-            [UserFormField.PHONE_NUMBER]: this.form.controls.phoneNumber,
-            [UserFormField.ORG_UNIT_ID]: this.form.controls.orgUnitId,
-            [UserFormField.RANK_ID]: this.form.controls.rankId,
-            [UserFormField.ROLE_IDS]: this.form.controls.roleIds,
-        };
-        for (const { field } of fieldErrors) {
-            controls[field as UserFormField]?.setErrors({ [UserFormErrorKey.SERVER]: true });
-        }
-        this.form.markAllAsTouched();
     }
 }

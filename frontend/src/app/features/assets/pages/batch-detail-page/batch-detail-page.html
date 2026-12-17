@@ -1,0 +1,94 @@
+<header class="page-header">
+  <div class="detail-heading">
+    <a mat-icon-button [routerLink]="listUrl" aria-label="Quay lại tồn kho theo lô">
+      <mat-icon>arrow_back</mat-icon>
+    </a>
+    <div class="detail-heading-text">
+      <h1 class="page-title">{{ batch()?.name ?? message.LIST_TITLE }}</h1>
+      @if (batch(); as current) {
+        <span class="detail-heading-code cell-code">{{ current.code }}</span>
+      }
+    </div>
+  </div>
+  @if (headerActions().length > 0) {
+    <div class="page-actions">
+      @for (action of headerActions(); track action) {
+        <button mat-stroked-button type="button" [class.button-danger-outline]="action === deleteAction"
+                (click)="runAction(action)">
+          <mat-icon>{{ actionIcons[action] }}</mat-icon>
+          {{ actionLabels[action] }}
+        </button>
+      }
+    </div>
+  }
+</header>
+
+@if (loading()) {
+  <mat-progress-bar mode="indeterminate" />
+}
+
+@if (batch(); as current) {
+  <section class="page-card">
+    <mat-tab-group class="detail-tabs" animationDuration="0ms">
+      <mat-tab label="Thông tin chung">
+        <div class="detail-tab-body">
+          <div class="quantity-grid">
+            @for (tile of quantityTiles(); track tile.label) {
+              <div class="quantity-tile {{ tile.toneClass }}">
+                <span class="quantity-tile-value">{{ tile.value }}</span>
+                <span class="quantity-tile-label">{{ tile.label }}</span>
+              </div>
+            }
+          </div>
+
+          <dl class="detail-summary">
+            <div>
+              <dt>{{ label.TYPE }}</dt>
+              <dd>{{ current.assetType.name }} <span class="cell-sub">{{ current.assetType.code }}</span></dd>
+            </div>
+            <div>
+              <dt>{{ label.SUPPLIER }}</dt>
+              <dd>
+                {{ current.supplier.name }}
+                @if (supplierInactive()) {
+                  <app-status-chip [label]="inactiveLabel" [tone]="mutedTone" />
+                }
+              </dd>
+            </div>
+            <div>
+              <dt>{{ label.MANAGING_UNIT }}</dt>
+              <dd>{{ current.managingUnit.name }}</dd>
+            </div>
+            <div>
+              <dt>{{ label.LOCATION }}</dt>
+              <dd>{{ current.location || emptyValue }}</dd>
+            </div>
+            @if (current.splitFromBatch; as source) {
+              <div>
+                <dt>Tách từ lô</dt>
+                <dd><a class="cell-code" [routerLink]="splitSourceLink(current)">{{ source.code }}</a></dd>
+              </div>
+            }
+            <div>
+              <dt>Ngày nhập</dt>
+              <dd>{{ current.createdAt | date: dateTimeFormat }}</dd>
+            </div>
+            <div>
+              <dt>Cập nhật lần cuối</dt>
+              <dd>{{ current.updatedAt | date: dateTimeFormat }}</dd>
+            </div>
+          </dl>
+        </div>
+      </mat-tab>
+
+      <mat-tab label="Kỹ thuật">
+        <div class="detail-tab-body">
+          <h2 class="section-title">Thuộc tính</h2>
+          <app-attribute-value-list [definitions]="definitions()" [values]="current.attributes" />
+          <h2 class="section-title">{{ label.TECHNICAL_NOTE }}</h2>
+          <p class="technical-note">{{ current.technicalNote || message.NO_TECHNICAL_NOTE }}</p>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </section>
+}

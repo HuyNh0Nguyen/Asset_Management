@@ -4,7 +4,8 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, computed, DestroyRef, inject, input, OnInit, signal } from "@angular/core";
 import { ControlValueAccessor, FormControl, NgControl, ReactiveFormsModule } from "@angular/forms";
 import { MatAutocomplete, MatAutocompleteSelectedEvent, MatAutocompleteTrigger, MatOption } from "@angular/material/autocomplete";
-import { MatError, MatFormField, MatHint, MatLabel } from "@angular/material/form-field";
+import { MatError, MatFormField, MatHint, MatLabel, MatSuffix } from "@angular/material/form-field";
+import { MatIcon } from "@angular/material/icon";
 import { MatInput } from "@angular/material/input";
 import { Avatar } from "@shared/media/avatar/avatar";
 import { UserPickerErrorKey, UserPickerOption, UserPickerText, UserPickerValue } from "./user-picker.model";
@@ -12,6 +13,7 @@ import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { AvatarSize } from "@shared/media/avatar-size";
 import { normalizeSearchText } from "@shared/text/normalize-search-text";
 import { ErrorStateMatcher } from "@angular/material/core";
+import { togglePickerPanel } from "../picker-panel";
 
 // Dùng ở: hộp thoại đơn vị (trưởng), form người dùng và hộp thoại vô hiệu hóa (trưởng thay thế)
 @Component({
@@ -22,6 +24,8 @@ import { ErrorStateMatcher } from "@angular/material/core";
         MatLabel,
         MatHint,
         MatError,
+        MatSuffix,
+        MatIcon,
         MatInput,
         MatAutocomplete,
         MatAutocompleteTrigger,
@@ -111,6 +115,11 @@ export class UserPicker implements ControlValueAccessor, OnInit {
         if (!this.initialized()) {
             this.initialized.set(true);
         }
+    }
+
+    protected togglePanel(trigger: MatAutocompleteTrigger): void {
+        this.initPicker();
+        togglePickerPanel(trigger, this.textControl.disabled);
     }
 
     protected onSelected(event: MatAutocompleteSelectedEvent): void {

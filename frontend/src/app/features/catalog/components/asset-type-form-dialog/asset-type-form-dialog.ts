@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, signal } from "@angular/core";
-import { AbstractControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from "@angular/material/dialog";
 import { MatError, MatFormField, MatHint, MatLabel } from "@angular/material/form-field";
@@ -8,15 +8,16 @@ import { MatRadioButton, MatRadioGroup } from "@angular/material/radio";
 import { AssetTypesStore } from "../../data/asset-types.store";
 import { ToastService } from "@shared/ui/toast/toast.service";
 import { AssetTypeFormDialogData, AssetTypeFormResult } from "./asset-type-form-dialog.model";
-import { AssetTypeAction, AssetTypeResponse, ErrorCode, FieldErrorDetail, TrackingMode } from "@api/models";
+import { AssetTypeAction, AssetTypeResponse, ErrorCode, TrackingMode } from "@api/models";
 import { TRACKING_MODE_LABELS } from "@core/i18n/labels.vi";
-import { ASSET_TYPE_CODE_MAX_LENGTH, ASSET_TYPE_CODE_PATTERN, AssetTypeFormField, CatalogFormErrorKey, optionalText, TRACKING_MODE_HINTS } from "../../data/catalog-ui";
+import { ASSET_TYPE_CODE_MAX_LENGTH, ASSET_TYPE_CODE_PATTERN, CatalogFormErrorKey, optionalText, TRACKING_MODE_HINTS } from "../../data/catalog-ui";
 import { CatalogMessage, trackingModeLockedReason } from "../../catalog-messages";
 import { DESCRIPTION_MAX_LENGTH, NAME_MAX_LENGTH } from "@shared/forms/code-format";
 import { finalize, Observable } from "rxjs";
 import { parseHttpError } from "@core/http/parse-http-error";
 import { ERROR_MESSAGES_VI } from "@core/i18n/error-messages.vi";
 import { describeHttpError } from "@core/http/http-error-message";
+import { applyFieldErrors } from "@shared/forms/field-errors";
 
 // Thêm: mã, tên, mô tả, phương thức. Sửa: mã chỉ đọc; phương thức khóa khi đã có tài sản / lô
 @Component({
@@ -138,7 +139,7 @@ export class AssetTypeFormDialog {
                 this.reloadType();
                 return;
             case ErrorCode.VALIDATION_FAILED:
-                this.applyFieldErrors(fieldErrors);
+                applyFieldErrors(this.form, fieldErrors, {}, CatalogFormErrorKey.SERVER);
                 return;
             case ErrorCode.CONFLICT:
             case ErrorCode.RESOURCE_NOT_FOUND:
@@ -163,18 +164,5 @@ export class AssetTypeFormDialog {
             },
             error: () => this.dialogRef.close(null),
         });
-    }
-
-    private applyFieldErrors(fieldErrors: FieldErrorDetail[]): void {
-        const controls: Record<AssetTypeFormField, AbstractControl> = {
-            [AssetTypeFormField.CODE]: this.form.controls.code,
-            [AssetTypeFormField.NAME]: this.form.controls.name,
-            [AssetTypeFormField.DESCRIPTION]: this.form.controls.description,
-            [AssetTypeFormField.TRACKING_MODE]: this.form.controls.trackingMode,
-        };
-        for (const { field } of fieldErrors) {
-            controls[field as AssetTypeFormField]?.setErrors({ [CatalogFormErrorKey.SERVER]: true });
-        }
-        this.form.markAllAsTouched();
     }
 }

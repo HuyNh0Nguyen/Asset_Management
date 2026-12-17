@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
-import { AbstractControl, FormArray, NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
+import { FormArray, NonNullableFormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatButton } from "@angular/material/button";
 import { MatCheckbox } from "@angular/material/checkbox";
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogClose, MatDialogContent, MatDialogRef, MatDialogTitle } from "@angular/material/dialog";
@@ -14,7 +14,7 @@ import { ToastService } from "@shared/ui/toast/toast.service";
 import { AttributeDefinitionDialogData, createOptionGroup, OptionErrorKey, OptionFormGroup, selectRequiresOption, uniqueOptionCodes } from "../attibute-option-editor/attribute-option-form";
 import { AttributeDataType, AttributeDefinitionResponse, AttributeOptionResponse, AttributeOptionUsageResponse, AttributeUsageResponse, ErrorCode, FieldErrorDetail, UpdateAttributeDefinitionRequest } from "@api/models";
 import { ATTRIBUTE_DATA_TYPE_LABELS, ATTRIBUTE_HOLDER_KIND_LABELS } from "@core/i18n/labels.vi";
-import { ATTRIBUTE_CODE_MAX_LENGTH, ATTRIBUTE_CODE_PATTERN, AttributeFormField, CatalogFormErrorKey, MEASURE_UNIT_MAX_LENGTH, NON_NEGATIVE_INTEGER_PATTERN, OPTION_FIELD_PATTERN, optionalText } from "../../data/catalog-ui";
+import { ATTRIBUTE_CODE_MAX_LENGTH, ATTRIBUTE_CODE_PATTERN, AttributeFormField, CatalogFormErrorKey, MEASURE_UNIT_MAX_LENGTH, NON_NEGATIVE_INTEGER_PATTERN, optionalText } from "../../data/catalog-ui";
 import { CatalogMessage, typeChangeBlockedReason } from "../../catalog-messages";
 import { ERROR_MESSAGES_VI } from "@core/i18n/error-messages.vi";
 import { NAME_MAX_LENGTH } from "@shared/forms/code-format";
@@ -24,6 +24,7 @@ import { finalize, Observable } from "rxjs";
 import { suggestAttributeCode } from "../../data/attribute-code";
 import { parseHttpError } from "@core/http/parse-http-error";
 import { describeHttpError } from "@core/http/http-error-message";
+import { applyFieldErrors } from "@shared/forms/field-errors";
 
 // Khóa nhóm mẫu trong blocker-list
 const HOLDERS_GROUP_KEY = 'holders';
@@ -271,7 +272,7 @@ export class AttributeDefinitionDialog {
                 this.loadUsage();
                 return;
             case ErrorCode.VALIDATION_FAILED:
-                this.applyFieldErrors(fieldErrors);
+                this.showFieldErrors(fieldErrors);
                 return;
             case ErrorCode.CONFLICT:
             case ErrorCode.RESOURCE_NOT_FOUND:
@@ -283,33 +284,17 @@ export class AttributeDefinitionDialog {
         }
     }
 
-    // fieldErrors -> ô; options[i].code / options[i].label -> ô của lựa chọn; @AssertTrue -> ô tương ứng
-    private applyFieldErrors(fieldErrors: FieldErrorDetail[]): void {
-        const { code, label, dataType, measureUnit, displayOrder, options } = this.form.controls;
-        const controls: Partial<Record<AttributeFormField, AbstractControl>> = {
-            [AttributeFormField.CODE]: code,
-            [AttributeFormField.LABEL]: label,
-            [AttributeFormField.DATA_TYPE]: dataType,
-            [AttributeFormField.MEASURE_UNIT]: measureUnit,
+    // options[i].code / options[i].label tự khớp qua đường dẫn; @AssertTrue -> ô tương ứng
+    private showFieldErrors(fieldErrors: FieldErrorDetail[]): void {
+        const { measureUnit, options } = this.form.controls;
+        if (fieldErrors.some(({ field }) => field === AttributeFormField.DEADLINE_TRACKED_VALID)) {
+            this.alert.set(ERROR_MESSAGES_VI[ErrorCode.VALIDATION_FAILED]);
+        }
+        applyFieldErrors(this.form, fieldErrors, {
             [AttributeFormField.MEASURE_UNIT_VALID]: measureUnit,
-            [AttributeFormField.DISPLAY_ORDER]: displayOrder,
-            [AttributeFormField.OPTIONS]: options,
             [AttributeFormField.OPTIONS_VALID]: options,
             [AttributeFormField.OPTION_CODES_UNIQUE]: options,
-        };
-        for (const { field } of fieldErrors) {
-            const optionMatch = OPTION_FIELD_PATTERN.exec(field);
-            if (optionMatch) {
-                options.at(Number(optionMatch[1]))?.get(optionMatch[2])?.setErrors({ [CatalogFormErrorKey.SERVER]: true });
-                continue;
-            }
-            if (field === AttributeFormField.DEADLINE_TRACKED_VALID) {
-                this.alert.set(ERROR_MESSAGES_VI[ErrorCode.VALIDATION_FAILED]);
-                continue;
-            }
-            controls[field as AttributeFormField]?.setErrors({ [CatalogFormErrorKey.SERVER]: true });
-        }
-        this.form.markAllAsTouched();
+        }, CatalogFormErrorKey.SERVER);
     }
 
     // Lựa chọn đã lưu của định nghĩa (chỉ khi đang là SELECT)

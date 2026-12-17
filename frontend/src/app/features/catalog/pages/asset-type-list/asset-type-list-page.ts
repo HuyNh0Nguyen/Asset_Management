@@ -17,11 +17,11 @@ import { AppUrl } from "@core/routing/route.path";
 import { CatalogMessage, usageSummary } from "../../catalog-messages";
 import { AssetTypeActions } from "../../data/asset-type-actions";
 import { AssetTypesStore } from "../../data/asset-types.store";
-import { CatalogActionOutcome, needsReload } from "../../data/catalog-action";
 import { ASSET_TYPE_ACTION_ICONS, ASSET_TYPE_MENU_ACTIONS, AssetTypeColumn, CatalogBreakpoint, catalogStatusLabel, catalogStatusTone, DESKTOP_ASSET_TYPE_COLUMNS, PHONE_ASSET_TYPE_COLUMNS, trackingModeLabel } from "../../data/catalog-ui";
 import { normalizeSearchText } from "@shared/text/normalize-search-text";
 import { StatusChip } from "@shared/ui/status-chip/status-chip";
 import { map } from "rxjs";
+import { ActionOutcome, needsReload } from "@shared/ui/confirm-dialog/confirm-and-run";
 
 // Trọn danh sách (không phân trang), lọc phía client; bấm dòng -> trang chi tiết
 @Component({
@@ -128,7 +128,7 @@ export class AssetTypeListPage {
         }
     }
 
-    private reloadIfNeeded(outcome: CatalogActionOutcome): void {
+    private reloadIfNeeded(outcome: ActionOutcome): void {
         if (needsReload(outcome)) {
             this.store.load();
         }

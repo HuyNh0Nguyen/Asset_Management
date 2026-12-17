@@ -10,9 +10,3 @@ export interface OrgUnitFormDialogData {
     mode: OrgUnitFormMode;
     target: OrgUnitNodeResponse;
 }
-
-// Tên trường trong fieldErrors của 400
-export enum OrgUnitFormField {
-    CODE = 'code',
-    NAME = 'name',
-}
