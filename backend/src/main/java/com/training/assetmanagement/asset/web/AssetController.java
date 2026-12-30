@@ -1,14 +1,9 @@
 package com.training.assetmanagement.asset.web;
 
-import com.training.assetmanagement.asset.domain.AssetFilter;
-import com.training.assetmanagement.asset.domain.AssetInput;
-import com.training.assetmanagement.asset.domain.AssetStatus;
-import com.training.assetmanagement.asset.domain.AttributeCriterion;
-import com.training.assetmanagement.asset.service.AssetDeletionService;
-import com.training.assetmanagement.asset.service.AssetQueryService;
-import com.training.assetmanagement.asset.service.AssetService;
-import com.training.assetmanagement.asset.service.ManagingUnitService;
+import com.training.assetmanagement.asset.domain.*;
+import com.training.assetmanagement.asset.service.*;
 import com.training.assetmanagement.asset.web.dto.request.CreateAssetRequest;
+import com.training.assetmanagement.asset.web.dto.request.UpdateAssetFinanceRequest;
 import com.training.assetmanagement.asset.web.dto.request.UpdateAssetRequest;
 import com.training.assetmanagement.asset.web.dto.response.AssetDetailResponse;
 import com.training.assetmanagement.asset.web.dto.response.AssetListItemResponse;
@@ -39,8 +34,10 @@ public class AssetController {
     private final AssetService assetService;
     private final AssetDeletionService assetDeletionService;
     private final ManagingUnitService managingUnitService;
+    private final AssetFinanceService assetFinanceService;
 
-    // sort: code | name | serialNumber | warrantyExpiryDate | createdAt; mặc định createdAt giảm dần
+    // sort: code | name | serialNumber | warrantyExpiryDate | createdAt | originalCost; mặc định createdAt giảm dần.
+    // originalCost / financeRecorded cần ASSET_FINANCE_VIEW, kết quả thu hẹp về dòng được xem tài chính
     @GetMapping
     @PreAuthorize(ApiAuthority.ASSET_VIEW)
     @Operation(operationId = "listAssets", summary = "Search serial assets within the viewer scope")
@@ -53,10 +50,11 @@ public class AssetController {
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate warrantyFrom,
         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate warrantyTo,
         @RequestParam(name = AssetQueryParam.ATTR, required = false) List<String> attr,
+        @RequestParam(name = AssetQueryParam.FINANCE_RECORDED, required = false) Boolean financeRecorded,
         @ParameterObject @PageableDefault(size = PageDefaults.DEFAULT_SIZE) Pageable pageable
     ) {
         AssetFilter filter = new AssetFilter(q, assetTypeId, status, managingUnitId, supplierId, warrantyFrom,
-            warrantyTo, AttributeCriterion.parseAll(attr));
+            warrantyTo, AttributeCriterion.parseAll(attr), financeRecorded);
         return PageResponse.from(assetQueryService.list(filter, pageable), AssetResponseMapper::toListItem);
     }
 
@@ -91,6 +89,16 @@ public class AssetController {
         AssetInput input = AssetInput.of(request.name(), request.serialNumber(), request.manufacturer(),
             request.supplierId(), request.warrantyExpiryDate(), request.attributes(), request.technicalNote());
         return AssetResponseMapper.toDetail(assetService.update(id, input));
+    }
+
+    @PutMapping(ApiPath.FINANCE)
+    @PreAuthorize(ApiAuthority.ASSET_FINANCE_EDIT)
+    @Operation(operationId = "updateAssetFinance", summary = "Record or revise the finance group of a serial asset")
+    public AssetDetailResponse updateFinance(@PathVariable UUID id,
+                                             @Valid @RequestBody UpdateAssetFinanceRequest request) {
+        FinanceInput input = FinanceInput.of(request.originalCost(), request.depreciationStartDate(),
+            request.depreciationMonths(), request.invoiceNumber());
+        return AssetResponseMapper.toDetail(assetFinanceService.updateAsset(id, input));
     }
 
     @DeleteMapping(ApiPath.BY_ID)

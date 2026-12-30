@@ -1,5 +1,8 @@
 package com.training.assetmanagement.asset.web.dto.request;
 
+import com.training.assetmanagement.access.domain.FieldGroupBody;
+import com.training.assetmanagement.access.domain.FinanceTarget;
+import com.training.assetmanagement.access.domain.RequestFieldGroup;
 import com.training.assetmanagement.asset.domain.AssetFieldFormat;
 import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
@@ -10,7 +13,8 @@ import java.time.LocalDate;
 import java.util.Map;
 import java.util.UUID;
 
-// Không có trường [TC] - gửi kèm -> 400 UNKNOWN_FIELD
+// Không có trường [TC] - gửi kèm -> 403 FIELD_GROUP_FORBIDDEN
+@FieldGroupBody(target = FinanceTarget.ASSET, group = RequestFieldGroup.TECHNICAL)
 @Schema(name = "CreateAssetRequest", description = "Register a serial asset")
 public record CreateAssetRequest(
     @NotNull

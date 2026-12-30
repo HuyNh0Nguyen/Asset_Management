@@ -66,7 +66,7 @@ public class Asset extends BaseEntity {
     @Column(name = "status", nullable = false)
     private AssetStatus status;
 
-    // [TC] - chỉ đọc ở phần này (chụp Audit khi xóa)
+    // [TC] - chỉ ghi qua recordFinance (PUT .../finance)
     @Column(name = "original_cost")
     private Long originalCost;
 
@@ -108,6 +108,14 @@ public class Asset extends BaseEntity {
     // Đã thanh lý chỉ xem
     public boolean isReadOnly() {
         return status == AssetStatus.DISPOSED;
+    }
+
+    // Ghi nhận / sửa nhóm [TC] - chi chạm bốn cột tài chính; bên gọi markUpdated
+    public void recordFinance(FinanceInput input) {
+        this.originalCost = input.cost();
+        this.depreciationStartDate = input.depreciationStartDate();
+        this.depreciationMonths = input.depreciationMonths();
+        this.invoiceNumber = input.invoiceNumber();
     }
 
     private void apply(AssetInput input) {

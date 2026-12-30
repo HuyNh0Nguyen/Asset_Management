@@ -5,23 +5,25 @@ import com.training.assetmanagement.asset.web.dto.response.*;
 import com.training.assetmanagement.catalog.domain.AssetTypeRef;
 import com.training.assetmanagement.catalog.domain.SupplierRef;
 
+// finance đi qua FinanceResponseMapper: null -> null để DTO bỏ hẳn khóa
 public final class AssetResponseMapper {
 
     public static AssetListItemResponse toListItem(AssetView view) {
         Asset asset = view.asset();
         return new AssetListItemResponse(asset.getId(), asset.getCode(), asset.getName(), asset.getSerialNumber(),
             toTypeRef(view.assetType()), toSupplierRef(view.supplier()), toUnitRef(view.managingUnit()),
-            asset.getStatus(), asset.getWarrantyExpiryDate(), asset.getCreatedAt());
+            asset.getStatus(), FinanceResponseMapper.toResponse(view.finance()), asset.getWarrantyExpiryDate(), asset.getCreatedAt());
     }
 
     public static AssetDetailResponse toDetail(AssetView view) {
         Asset asset = view.asset();
         return new AssetDetailResponse(asset.getId(), asset.getCode(), asset.getName(), asset.getSerialNumber(),
             asset.getManufacturer(), toTypeRef(view.assetType()), toSupplierRef(view.supplier()),
-            toUnitRef(view.managingUnit()), asset.getStatus(), asset.getWarrantyExpiryDate(), asset.getAttributes(),
+            toUnitRef(view.managingUnit()), asset.getStatus(), FinanceResponseMapper.toResponse(view.finance()), asset.getWarrantyExpiryDate(), asset.getAttributes(),
             asset.getTechnicalNote(), asset.getCreatedAt(), asset.getUpdatedAt(), view.allowedActions());
     }
 
+    // Dòng nhóm không mang finance - chỉ từng lô trong batches[]
     public static BatchGroupResponse toGroup(BatchGroupView view) {
         BatchGroup group = view.group();
         return new BatchGroupResponse(toTypeRef(view.assetType()), group.name(), group.batchCount(),
@@ -35,7 +37,7 @@ public final class AssetResponseMapper {
         return new BatchDetailResponse(batch.getId(), batch.getCode(), batch.getName(), toTypeRef(view.assetType()),
             toSupplierRef(view.supplier()), toUnitRef(view.managingUnit()), batch.getLocation(), batch.getQuantity(),
             batch.getAvailableQuantity(), batch.getAllocatedQuantity(), batch.getMaintenanceQuantity(),
-            batch.getRecalledQuantity(), batch.getDisposedQuantity(), batch.getAttributes(), batch.getTechnicalNote(),
+            batch.getRecalledQuantity(), batch.getDisposedQuantity(), FinanceResponseMapper.toResponse(view.finance()), batch.getAttributes(), batch.getTechnicalNote(),
             toBatchRef(view.splitFromBatch()), batch.getCreatedAt(), batch.getUpdatedAt(), view.allowedActions());
     }
 
@@ -44,7 +46,7 @@ public final class AssetResponseMapper {
         return new BatchListItemResponse(batch.getId(), batch.getCode(), batch.getName(),
             toUnitRef(view.managingUnit()), toSupplierRef(view.supplier()), batch.getLocation(), batch.getQuantity(),
             batch.getAvailableQuantity(), batch.getAllocatedQuantity(), batch.getMaintenanceQuantity(),
-            batch.getRecalledQuantity(), batch.getDisposedQuantity(), batch.getCreatedAt());
+            batch.getRecalledQuantity(), batch.getDisposedQuantity(), FinanceResponseMapper.toResponse(view.finance()), batch.getCreatedAt());
     }
 
     private static AssetTypeRefResponse toTypeRef(AssetTypeRef ref) {

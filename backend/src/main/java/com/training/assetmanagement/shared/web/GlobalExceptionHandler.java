@@ -5,6 +5,7 @@ import jakarta.validation.ConstraintViolationException;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.dao.PessimisticLockingFailureException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -34,6 +35,8 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     private final Clock clock;
+    // field thêm - không có bean nào vẫn khởi động được: Mọi trường lạ là 400
+    private final ObjectProvider<ForeignFieldPolicy> foreignFieldPolicies;
 
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiResponse<ErrorDetail>> handleBusiness(BusinessException ex, HttpServletRequest request) {
@@ -65,13 +68,15 @@ public class GlobalExceptionHandler {
         return build(ErrorCode.VALIDATION_FAILED, request, null);
     }
 
-    // Trường lạ -> 400; phase 3 tách nhánh "trường thuộc nhóm khác" -> 403 FIELD_GROUP_FORBIDDEN
+    // Trường lạ thuộc nhóm kia của cùng đích -> 403 FIELD_GROUP_FORBIDDEN; khác -> 400.
+    // Jackson dừng ở truờng lạ đầu tiên - cả hai mã đều từ chối trọn yêu cầu
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse<ErrorDetail>> handleUnreadable(HttpMessageNotReadableException ex,
                                                                      HttpServletRequest request) {
-        ErrorCode code = ex.getCause() instanceof UnrecognizedPropertyException
-            ? ErrorCode.UNKNOWN_FIELD
-            : ErrorCode.MALFORMED_REQUEST;
+        if (!(ex.getCause() instanceof UnrecognizedPropertyException unknown)) {
+            return build(ErrorCode.MALFORMED_REQUEST, request, null);
+        }
+        ErrorCode code = isForeignGroupField(unknown) ? ErrorCode.FIELD_GROUP_FORBIDDEN : ErrorCode.UNKNOWN_FIELD;
         return build(code, request, null);
     }
 
@@ -141,5 +146,13 @@ public class GlobalExceptionHandler {
                                                            List<FieldErrorDetail> fieldErrors, Long retryAfterSeconds) {
         ErrorDetail detail = ErrorDetail.of(code, request.getRequestURI(), clock, fieldErrors, retryAfterSeconds);
         return ResponseEntity.status(code.getStatus()).body(ApiResponse.error(code, detail));
+    }
+
+    // Quyết định theo (lớp body, tên trường) - không theo quyền người gọi
+    private boolean isForeignGroupField(UnrecognizedPropertyException unknown) {
+        Class<?> body = unknown.getReferringClass();
+        String property = unknown.getPropertyName();
+        return body != null && property != null && foreignFieldPolicies.orderedStream()
+            .anyMatch(policy -> policy.isForeignGroupField(body, property));
     }
 }

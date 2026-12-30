@@ -71,7 +71,7 @@ public class AssetBatch extends BaseEntity {
     @Column(name = "split_from_batch_id", updatable = false)
     private UUID splitFromBatchId;
 
-    // [TC] - chỉ đọc ở phần này
+    // [TC] - chỉ ghi qua recordFinance (PUT .../finance)
     @Column(name = "unit_cost")
     private Long unitCost;
 
@@ -132,6 +132,14 @@ public class AssetBatch extends BaseEntity {
     private boolean isAtBirth() {
         return availableQuantity == quantity && maintenanceQuantity == 0 && recalledQuantity == 0
             && disposedQuantity == 0;
+    }
+
+    // Ghi nhận / sửa nhóm [TC] của lô - cost là đơn giá; bên gọi markUpdated
+    public void recordFinance(FinanceInput input) {
+        this.unitCost = input.cost();
+        this.depreciationStartDate = input.depreciationStartDate();
+        this.depreciationMonths = input.depreciationMonths();
+        this.invoiceNumber = input.invoiceNumber();
     }
 
     private void apply(BatchInput input) {

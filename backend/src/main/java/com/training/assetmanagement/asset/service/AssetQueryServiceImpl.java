@@ -1,7 +1,10 @@
 package com.training.assetmanagement.asset.service;
 
+import com.training.assetmanagement.access.domain.FinanceTarget;
 import com.training.assetmanagement.access.domain.Permission;
 import com.training.assetmanagement.access.service.ActorScope;
+import com.training.assetmanagement.access.service.FinanceAccess;
+import com.training.assetmanagement.access.service.FinanceFieldGuard;
 import com.training.assetmanagement.access.service.ScopeQueryBuilder;
 import com.training.assetmanagement.asset.domain.*;
 import com.training.assetmanagement.asset.repository.AssetRepository;
@@ -19,6 +22,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 
 // Phạm vi nằm trong cùng câu truy vấn
@@ -37,15 +41,28 @@ public class AssetQueryServiceImpl implements AssetQueryService {
     private final CatalogLookupService catalogLookupService;
     private final AssetMovementLog assetMovementLog;
     private final AssetViewAssembler assembler;
+    private final FinanceFieldGuard financeFieldGuard;
+    private final FinanceAccess financeAccess;
 
     @Override
     @Transactional(readOnly = true)
     public Page<AssetView> list(AssetFilter filter, Pageable pageable) {
         ActorScope scope = scopeQueryBuilder.forCurrentActor();
+        // Chạm [TC] mà không có ASSET_FINANCE_VIEW ở mọi phạm vi -> 403, kiểm TRƯỚC tính hợp lệ của sort / lọc
+        Set<String> financeKeys = FinanceQueryKeys.of(filter.financeKeys(), pageable.getSort());
+        financeFieldGuard.checkSortOrFilter(FinanceTarget.ASSET, financeKeys, scope);
+
         List<AttributeFilterTerm> terms = resolveTerms(filter.assetTypeId(), filter.attributes());
         Specification<Asset> spec = scope.viewSpec(Permission.ASSET_VIEW, assetScopeBinding)
             .and(AssetSpecifications.matching(filter, scope.getTree(), terms));
-        return assembler.assetPage(assetRepository.findAll(spec, withSafeSort(pageable)), scope.getTree());
+        if (filter.financeRecorded() != null) {
+            spec = spec.and(AssetSpecifications.financeRecorded(filter.financeRecorded()));
+        }
+        // Thu hẹp TRONG câu truy vấn: Chỉ dòng được xem tài chính; totalElements là số đã thu hẹp
+        if (FinanceQueryKeys.touches(FinanceTarget.ASSET, financeKeys)) {
+            spec = spec.and(financeAccess.viewableSpec(scope, assetScopeBinding));
+        }
+        return assembler.assetPage(assetRepository.findAll(spec, withSafeSort(pageable)), scope);
     }
 
     @Override
@@ -70,7 +87,8 @@ public class AssetQueryServiceImpl implements AssetQueryService {
         return AttributeFilterTerm.resolve(criteria, catalogLookupService.definitionsOf(assetTypeId));
     }
 
-    // sort chỉ nhận code / name / serialNumber / warrantyExpiryDate / createdAt - khác -> 400
+    // sort chỉ nhận code / name / serialNumber / warrantyExpiryDate / createdAt / originalCost - khác -> 400.
+    // Trường suy ra (residualValue...) đã qua 403 ở trên thì ra 400 ở đây
     private static Pageable withSafeSort(Pageable pageable) {
         Sort sort = pageable.getSort().isSorted() ? pageable.getSort() : DEFAULT_SORT;
         for (Sort.Order order : sort) {

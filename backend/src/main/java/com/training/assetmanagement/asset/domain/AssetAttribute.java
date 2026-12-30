@@ -21,6 +21,7 @@ public enum AssetAttribute {
     STATUS("status", false),
     WARRANTY_EXPIRY_DATE("warrantyExpiryDate", true),
     ATTRIBUTES_RAW("attributesRaw", false),
+    ORIGINAL_COST("originalCost", true),
     CREATED_AT("createdAt", true);
 
     private final String path;

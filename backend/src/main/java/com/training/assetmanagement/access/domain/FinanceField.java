@@ -18,6 +18,7 @@ public enum FinanceField {
     MONTHLY_DEPRECIATION("monthlyDepreciation"),
     ACCUMULATED_DEPRECIATION("accumulatedDepreciation"),
     RESIDUAL_VALUE("residualValue"),
+    DEPRECIABLE_COST("depreciableCost"),
     COST("cost"),
     REQUEST_VALUE("requestValue"),
     DISPOSAL_PROCEEDS("disposalProceeds");

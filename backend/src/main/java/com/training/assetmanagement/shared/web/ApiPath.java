@@ -62,6 +62,7 @@ public final class ApiPath {
 
     // Tài sản: Đơn vị quản lý người gọi được nhập vào (khai trước BY_ID)
     public static final String MANAGING_UNIT_OPTIONS = "/managing-unit-options";
+    public static final String FINANCE = BY_ID + "/finance";
 
     // Thông báo (khai sau BY_ID - Java cầm tham chiếu tới hằng khai phía dưới)
     public static final String UNREAD_COUNT = "/unread-count";

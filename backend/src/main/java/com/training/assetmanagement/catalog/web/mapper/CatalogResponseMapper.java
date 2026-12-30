@@ -17,6 +17,10 @@ public final class CatalogResponseMapper {
         return new AssetTypeDraft(request.name(), request.description(), request.trackingMode());
     }
 
+    public static AssetTypeFinance toFinance(UpdateAssetTypeFinanceRequest request) {
+        return new AssetTypeFinance(request.referenceUnitPrice(), request.defaultDepreciationMonths());
+    }
+
     public static AttributeDefinitionDraft toDraft(AttributeDefinitionPayload payload) {
         List<AttributeOption> options = payload.options() == null
             ? null
@@ -39,7 +43,7 @@ public final class CatalogResponseMapper {
         AssetType type = view.type();
         return new AssetTypeResponse(type.getId(), type.getCode(), type.getName(), type.getDescription(),
             type.getTrackingMode(), type.getStatus(), view.activeAttributeCount(), toUsageResponse(view.usage()),
-            view.allowedActions());
+            view.allowedActions(), toFinanceResponse(view.finance()));
     }
 
     // DTO trả [] cho kiểu khác SELECT (entity giữ null)
@@ -77,6 +81,12 @@ public final class CatalogResponseMapper {
     // null giữ null -> văng khỏi JSON
     private static CatalogUsageResponse toUsageResponse(CatalogUsage usage) {
         return usage == null ? null : new CatalogUsageResponse(usage.assetCount(), usage.batchCount());
+    }
+
+    // null giữ null -> @JsonInclude(NON_NULL) bỏ khóa finance
+    private static AssetTypeFinanceResponse toFinanceResponse(AssetTypeFinance finance) {
+        return finance == null ? null
+            : new AssetTypeFinanceResponse(finance.referenceUnitPrice(), finance.defaultDepreciationMonths());
     }
 
     private CatalogResponseMapper() {}

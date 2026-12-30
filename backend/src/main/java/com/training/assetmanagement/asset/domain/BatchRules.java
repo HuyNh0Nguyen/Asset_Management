@@ -17,6 +17,7 @@ public final class BatchRules {
                 ? Optional.of(ErrorCode.BATCH_QUANTITY_LOCKED)
                 : Optional.empty());
             case DELETE -> AssetRules.checkDelete(facts);
+            case EDIT_FINANCE -> AssetRules.checkFinanceEdit(facts);
         };
     }
 

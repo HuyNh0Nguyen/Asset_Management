@@ -63,6 +63,15 @@ public final class AssetSpecifications {
         };
     }
 
+    // Tách khỏi matching: service AND riêng sau khi FinanceFieldGuard đã cho qua
+    // true = đã ghi nhận nguyên giá, false = chưa (IS NULL)
+    public static Specification<Asset> financeRecorded(boolean recorded) {
+        return (root, query, cb) -> {
+            Path<Long> cost = root.get(AssetAttribute.ORIGINAL_COST.getPath());
+            return recorded ? cb.isNotNull(cost) : cb.isNull(cost);
+        };
+    }
+
     // Tập rỗng -> không dòng nào; không bao giờ sinh IN ()
     private static Predicate in(CriteriaBuilder cb, Path<UUID> path, Collection<UUID> values) {
         return values.isEmpty() ? cb.disjunction() : path.in(values);

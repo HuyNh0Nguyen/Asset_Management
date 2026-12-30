@@ -29,7 +29,10 @@ public enum CatalogAuditField implements AuditField {
     CONTACT_NAME("contactName"),
     PHONE_NUMBER("phoneNumber"),
     EMAIL("email"),
-    ADDRESS("address");
+    ADDRESS("address"),
+    // [TC] của loại - che lúc đọc
+    REFERENCE_UNIT_PRICE("referenceUnitPrice"),
+    DEFAULT_DEPRECIATION_MONTHS("defaultDepreciationMonths");
 
     private final String key;
 }

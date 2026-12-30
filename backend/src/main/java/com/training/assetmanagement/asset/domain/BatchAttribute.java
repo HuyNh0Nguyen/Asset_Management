@@ -21,6 +21,7 @@ public enum BatchAttribute {
     RECALLED_QUANTITY("recalledQuantity"),
     DISPOSED_QUANTITY("disposedQuantity"),
     ATTRIBUTES_RAW("attributesRaw"),
+    UNIT_COST("unitCost"),
     CREATED_AT("createdAt");
 
     private final String path;

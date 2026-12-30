@@ -27,7 +27,7 @@ public enum AssetAuditField implements AuditField {
     DISPOSED_QUANTITY("disposedQuantity"),
     LOCATION("location"),
     SPLIT_FROM_BATCH_ID("splitFromBatchId"),
-    // [TC] - chỉ có trong bản chụp xóa, che lúc đọc
+    // [TC] - bản chụp xóa + UPDATE sửa tài chính, che lúc đọc
     ORIGINAL_COST("originalCost"),
     UNIT_COST("unitCost"),
     DEPRECIATION_START_DATE("depreciationStartDate"),
