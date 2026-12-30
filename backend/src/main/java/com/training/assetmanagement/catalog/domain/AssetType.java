@@ -11,8 +11,7 @@ import org.hibernate.type.SqlTypes;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
-// Hai cột [TC] reference_unit_price, default_depreciation_months chưa ánh xạ 0 để NULL.
-// status chỉ đổi bằng CAS trong AssetTypeRepository - không có setter
+// status chỉ đổi bằng CAS trong AssetTypeRepository; hai cột [TC] chỉ đổi qua reviseFinance - không có setter
 @Entity
 @Table(name = "asset_types")
 @Getter
@@ -34,10 +33,24 @@ public class AssetType extends BaseEntity {
     @Column(name = "tracking_mode", nullable = false)
     private TrackingMode trackingMode;
 
+    // [TC] - NULL = loại chưa mở đề xuất; loại mới tạo luôn NULL
+    @Column(name = "reference_unit_price")
+    private Long referenceUnitPrice;
+
+    // [TC] - gợi ý điền sẵn khi ghi nhận tài chính tài sản / lô, không phải fallback của server
+    @Column(name = "default_depreciation_months")
+    private Integer defaultDepreciationMonths;
+
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     @Column(name = "status", nullable = false)
     private CatalogStatus status;
+
+    // Thay trọn hai trường [TC]; bên gọi markUpdated
+    public void reviseFinance(Long referenceUnitPrice, Integer defaultDepreciationMonths) {
+        this.referenceUnitPrice = referenceUnitPrice;
+        this.defaultDepreciationMonths = defaultDepreciationMonths;
+    }
 
     private AssetType(UUID id, String code, AssetTypeDraft draft) {
         super(id);

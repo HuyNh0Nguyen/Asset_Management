@@ -14,6 +14,7 @@ public final class AssetRules {
         return switch (action) {
             case EDIT -> checkEdit(facts);
             case DELETE -> checkDelete(facts);
+            case EDIT_FINANCE -> checkFinanceEdit(facts);
         };
     }
 
@@ -43,6 +44,14 @@ public final class AssetRules {
             return Optional.of(ErrorCode.FORBIDDEN);
         }
         return facts.hasMovementsBeyondBirth() ? Optional.of(ErrorCode.ASSET_DELETION_BLOCKED) : Optional.empty();
+    }
+
+    // Thiếu VIEW hoặc EDIT tài chính -> 403; DISPOSED / lô thanh lý hết -> 422
+    static Optional<ErrorCode> checkFinanceEdit(AssetFacts facts) {
+        if (!facts.canFinanceEdit()) {
+            return Optional.of(ErrorCode.FORBIDDEN);
+        }
+        return facts.readOnly() ? Optional.of(ErrorCode.ASSET_READ_ONLY) : Optional.empty();
     }
 
     private AssetRules() {}

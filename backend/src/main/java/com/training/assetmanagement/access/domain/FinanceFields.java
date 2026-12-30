@@ -18,6 +18,8 @@ public final class FinanceFields {
     private static final Set<FinanceField> NONE = EnumSet.noneOf(FinanceField.class);
     private static final Set<FinanceField> DEPRECIATION_DERIVED =
         EnumSet.of(MONTHLY_DEPRECIATION, ACCUMULATED_DEPRECIATION, RESIDUAL_VALUE);
+    private static final Set<FinanceField> BATCH_DERIVED =
+        EnumSet.of(MONTHLY_DEPRECIATION, ACCUMULATED_DEPRECIATION, RESIDUAL_VALUE, DEPRECIABLE_COST);
 
     private static final Map<FinanceTarget, Definition> DEFINITIONS = Map.of(
         FinanceTarget.ASSET_TYPE, new Definition(FinanceAnchor.ANY_SCOPE,
@@ -25,7 +27,7 @@ public final class FinanceFields {
         FinanceTarget.ASSET, new Definition(FinanceAnchor.MANAGING_UNIT,
             EnumSet.of(ORIGINAL_COST, DEPRECIATION_START_DATE, DEPRECIATION_MONTHS, INVOICE_NUMBER), DEPRECIATION_DERIVED),
         FinanceTarget.ASSET_BATCH, new Definition(FinanceAnchor.MANAGING_UNIT,
-            EnumSet.of(UNIT_COST, DEPRECIATION_START_DATE, DEPRECIATION_MONTHS, INVOICE_NUMBER), DEPRECIATION_DERIVED),
+            EnumSet.of(UNIT_COST, DEPRECIATION_START_DATE, DEPRECIATION_MONTHS, INVOICE_NUMBER), BATCH_DERIVED),
         FinanceTarget.MAINTENANCE_TICKET, new Definition(FinanceAnchor.MANAGING_UNIT, EnumSet.of(COST), NONE),
         FinanceTarget.REQUEST, new Definition(FinanceAnchor.REQUESTER_UNIT,
             EnumSet.of(REQUEST_VALUE, DISPOSAL_PROCEEDS), NONE),

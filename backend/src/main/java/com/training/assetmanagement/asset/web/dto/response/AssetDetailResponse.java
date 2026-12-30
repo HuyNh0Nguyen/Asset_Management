@@ -1,5 +1,6 @@
 package com.training.assetmanagement.asset.web.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.training.assetmanagement.asset.domain.AssetAction;
 import com.training.assetmanagement.asset.domain.AssetStatus;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -24,6 +25,7 @@ public record AssetDetailResponse(
     @Schema(requiredMode = REQUIRED) AssetSupplierRefResponse supplier,
     @Schema(requiredMode = REQUIRED) AssetUnitRefResponse managingUnit,
     @Schema(requiredMode = REQUIRED) AssetStatus status,
+    @JsonInclude(JsonInclude.Include.NON_NULL) AssetFinanceResponse finance,
     LocalDate warrantyExpiryDate,
     @Schema(requiredMode = REQUIRED) Map<String, Object> attributes,
     String technicalNote,

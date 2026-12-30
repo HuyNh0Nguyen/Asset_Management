@@ -47,6 +47,14 @@ public final class BatchSpecifications {
         };
     }
 
+    // Tách khỏi matching: service AND riêng sau khi FinanceFieldGuuard đã cho qua
+    public static Specification<AssetBatch> financeRecorded(boolean recorded) {
+        return (root, query, cb) -> {
+            Path<Long> cost = root.get(BatchAttribute.UNIT_COST.getPath());
+            return recorded ? cb.isNotNull(cost) : cb.isNull(cost);
+        };
+    }
+
     // Trạng thái của lô = bộ đếm tương ứng > 0; ALLOCATED = phần suy ra > 0
     private static Predicate hasStatus(CriteriaBuilder cb, Root<AssetBatch> root, AssetStatus status) {
         Expression<Integer> available = root.get(BatchAttribute.AVAILABLE_QUANTITY.getPath());

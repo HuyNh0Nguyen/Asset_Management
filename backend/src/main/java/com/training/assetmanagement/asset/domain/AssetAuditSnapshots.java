@@ -107,6 +107,23 @@ public final class AssetAuditSnapshots {
             .putOld(AssetAuditField.CREATED_AT, batch.getCreatedAt());
     }
 
+    // TODO: Sửa tài chính: Chỉ trường đổi (cũ -> mới); khóa trùng FinanceField để AuditMasker (Phase 9) che được
+    public static AuditChanges financeRevised(Asset asset, FinanceInput input) {
+        return new AuditChanges()
+            .track(AssetAuditField.ORIGINAL_COST, asset.getOriginalCost(), input.cost())
+            .track(AssetAuditField.DEPRECIATION_START_DATE, asset.getDepreciationStartDate(), input.depreciationStartDate())
+            .track(AssetAuditField.DEPRECIATION_MONTHS, asset.getDepreciationMonths(), input.depreciationMonths())
+            .track(AssetAuditField.INVOICE_NUMBER, asset.getInvoiceNumber(), input.invoiceNumber());
+    }
+
+    public static AuditChanges financeRevised(AssetBatch batch, FinanceInput input) {
+        return new AuditChanges()
+            .track(AssetAuditField.UNIT_COST, batch.getUnitCost(), input.cost())
+            .track(AssetAuditField.DEPRECIATION_START_DATE, batch.getDepreciationStartDate(), input.depreciationStartDate())
+            .track(AssetAuditField.DEPRECIATION_MONTHS, batch.getDepreciationMonths(), input.depreciationMonths())
+            .track(AssetAuditField.INVOICE_NUMBER, batch.getInvoiceNumber(), input.invoiceNumber());
+    }
+
     // Chỉ các khóa đổi: Khóa bị bỏ có ở old, vắng ở new; khóa mới vắng ở old
     private static void trackAttributes(AuditChanges changes, Map<String, Object> before, Map<String, Object> after) {
         Map<String, Object> oldPart = new LinkedHashMap<>();

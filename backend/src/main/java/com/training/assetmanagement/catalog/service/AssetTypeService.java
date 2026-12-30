@@ -1,6 +1,7 @@
 package com.training.assetmanagement.catalog.service;
 
 import com.training.assetmanagement.catalog.domain.AssetTypeDraft;
+import com.training.assetmanagement.catalog.domain.AssetTypeFinance;
 import com.training.assetmanagement.catalog.domain.AssetTypeView;
 import com.training.assetmanagement.catalog.domain.CatalogStatus;
 
@@ -17,6 +18,9 @@ public interface AssetTypeService {
     AssetTypeView create(String code, AssetTypeDraft draft);
 
     AssetTypeView update(UUID id, AssetTypeDraft draft);
+
+    // PUT /api/asset-types/{id}/finance - thay trọn hai trường [TC]; không cần CATALOG_MANAGE
+    AssetTypeView updateFinance(UUID id, AssetTypeFinance input);
 
     void deactivate(UUID id);
 

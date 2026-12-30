@@ -1,5 +1,6 @@
 package com.training.assetmanagement.asset.web.dto.response;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.training.assetmanagement.asset.domain.BatchAction;
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -25,6 +26,7 @@ public record BatchDetailResponse(
     @Schema(requiredMode = REQUIRED) int maintenanceQuantity,
     @Schema(requiredMode = REQUIRED) int recalledQuantity,
     @Schema(requiredMode = REQUIRED) int disposedQuantity,
+    @JsonInclude(JsonInclude.Include.NON_NULL) BatchFinanceResponse finance,
     @Schema(requiredMode = REQUIRED) Map<String, Object> attributes,
     String technicalNote,
     BatchRefResponse splitFromBatch,

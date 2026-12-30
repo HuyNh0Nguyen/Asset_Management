@@ -5,5 +5,6 @@ public enum AssetTypeAction {
     CHANGE_TRACKING_MODE,
     DEACTIVATE,
     REACTIVATE,
+    EDIT_FINANCE,
     DELETE
 }
