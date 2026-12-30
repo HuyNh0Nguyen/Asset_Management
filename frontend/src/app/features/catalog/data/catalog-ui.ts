@@ -37,6 +37,7 @@ export const ASSET_TYPE_ACTION_ICONS: Record<AssetTypeAction, string> = {
     [AssetTypeAction.DEACTIVATE]: 'block',
     [AssetTypeAction.REACTIVATE]: 'restart_alt',
     [AssetTypeAction.DELETE]: 'delete',
+    [AssetTypeAction.EDIT_FINANCE]: 'payments',
 };
 
 // CHANGE_TRACKING_MODE nằm trong hộp thoại sửa, không lên menu; xóa luôn cuối
@@ -80,8 +81,19 @@ export enum AssetTypeColumn {
     TRACKING_MODE = 'trackingMode',
     ATTRIBUTES = 'attributes',
     USAGE = 'usage',
+    REFERENCE_UNIT_PRICE = 'referenceUnitPrice',
     STATUS = 'status',
     ACTIONS = 'actions',
+}
+
+// Cột Đơn giá tham chiếu đứng trước Trạng thái; điện thoại không có
+export function assetTypeColumnsWithPrice(columns: readonly AssetTypeColumn[], showPrice: boolean): AssetTypeColumn[] {
+    if (!showPrice) {
+        return [...columns];
+    }
+    const statusAt = columns.indexOf(AssetTypeColumn.STATUS);
+    const at = statusAt < 0 ? columns.length : statusAt;
+    return [...columns.slice(0, at), AssetTypeColumn.REFERENCE_UNIT_PRICE, ...columns.slice(at)];
 }
 
 export const DESKTOP_ASSET_TYPE_COLUMNS: readonly AssetTypeColumn[] = [

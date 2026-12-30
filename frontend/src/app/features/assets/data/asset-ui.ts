@@ -1,6 +1,7 @@
 import { ValidationErrors, ValidatorFn } from "@angular/forms";
 import { AssetAction, AssetStatus, AssetTypeResponse, BatchAction } from "@api/models";
 import { FieldErrorKey } from "@shared/forms/field-errors";
+import { NumberErrorKey } from "@shared/forms/number-validators";
 import { StatusTone } from "@shared/ui/status-chip/status-tone";
 
 // Điểm ngắt - khớp _assets.scss
@@ -14,6 +15,8 @@ export const SERIAL_MAX_LENGTH = 100;
 export const LOCATION_MAX_LENGTH = 255;
 export const BATCH_QUANTITY_MIN = 1;
 export const BATCH_QUANTITY_MAX = 1_000_000;
+// Sau "Thông tin chung", "Kỹ thuật" - chung cho trang tài sản và trang lô
+export const FINANCE_TAB_INDEX = 2;
 
 // Chữ hiện trong ô chọn loại (mat-select-trigger): chỉ tên. Không có trigger thì mat-select ghép
 // chữ của cả option - tên và mã dính liền ("ServerSRV")
@@ -63,7 +66,7 @@ export enum AssetErrorKey {
     // Giá trị là câu lỗi tiếng Việt (lỗi nghiệp vụ từ server)
     REJECTED = 'rejected',
     BLANK = 'blank',
-    INTEGER = 'integer',
+    INTEGER = NumberErrorKey.INTEGER,
 }
 
 // Động từ trong câu "Vui lòng ... <nhãn>"
@@ -122,6 +125,22 @@ export enum AssetColumn {
     SUPPLIER = 'supplier',
     WARRANTY = 'warrantyExpiryDate',
     STATUS = 'status',
+    FINANCE = 'originalCost',
+}
+
+// Cột Tài chính đứng trước Trạng thái - desktop / iPad khi có ASSET_FINANCE_VIEW; điện thoại không có
+export function assetColumnsWithFinance(columns: readonly AssetColumn[], showFinance: boolean): AssetColumn[] {
+    if (!showFinance) {
+        return [...columns];
+    }
+    const statusAt = columns.indexOf(AssetColumn.STATUS);
+    const at = statusAt < 0 ? columns.length : statusAt;
+    return [...columns.slice(0, at), AssetColumn.FINANCE, ...columns.slice(at)];
+}
+
+// TODO: Tab trang chi tiết - ?tab=finance mở thẳng tab Tài chính (widget phase 9 trỏ tới)
+export enum AssetDetailTab {
+    FINANCE = 'finance',
 }
 
 export const DESKTOP_ASSET_COLUMNS: AssetColumn[] = [
@@ -170,12 +189,14 @@ export const BATCH_HEADER_ACTIONS: BatchAction[] = [BatchAction.EDIT, BatchActio
 export const ASSET_ACTION_ICONS: Record<AssetAction, string> = {
     [AssetAction.EDIT]: 'edit',
     [AssetAction.DELETE]: 'delete',
+    [AssetAction.EDIT_FINANCE]: 'payments',
 };
 
 export const BATCH_ACTION_ICONS: Record<BatchAction, string> = {
     [BatchAction.EDIT]: 'edit',
     [BatchAction.CHANGE_QUANTITY]: 'pin',
     [BatchAction.DELETE]: 'delete',
+    [BatchAction.EDIT_FINANCE]: 'payments',
 };
 
 // Một ô trong khối số lượng theo trạng thái của lô

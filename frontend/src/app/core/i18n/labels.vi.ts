@@ -138,6 +138,7 @@ export const ASSET_TYPE_ACTION_LABELS: Record<AssetTypeAction, string> = {
     [AssetTypeAction.DEACTIVATE]: 'Ngừng dùng',
     [AssetTypeAction.REACTIVATE]: 'Kích hoạt lại',
     [AssetTypeAction.DELETE]: 'Xóa',
+    [AssetTypeAction.EDIT_FINANCE]: 'Sửa thông số tài chính',
 };
 
 export const ATTRIBUTE_DEFINITION_ACTION_LABELS: Record<AttributeDefinitionAction, string> = {
@@ -169,10 +170,12 @@ export const ASSET_STATUS_LABELS: Record<AssetStatus, string> = {
 export const ASSET_ACTION_LABELS: Record<AssetAction, string> = {
     [AssetAction.EDIT]: 'Sửa',
     [AssetAction.DELETE]: 'Xóa nhập nhầm',
+    [AssetAction.EDIT_FINANCE]: 'Ghi nhận tài chính',
 };
 
 export const BATCH_ACTION_LABELS: Record<BatchAction, string> = {
     [BatchAction.EDIT]: 'Sửa',
     [BatchAction.CHANGE_QUANTITY]: 'Đổi số lượng nhập',
     [BatchAction.DELETE]: 'Xóa nhập nhầm',
+    [BatchAction.EDIT_FINANCE]: 'Ghi nhận tài chính',
 };

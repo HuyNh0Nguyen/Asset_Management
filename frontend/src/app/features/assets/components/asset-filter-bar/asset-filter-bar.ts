@@ -18,6 +18,7 @@ import { SupplierPicker } from "@shared/forms/supplier-picker/supplier-picker";
 import { SupplierPickerMode } from "@shared/forms/supplier-picker/supplier-picker.model";
 import { debounceTime, map } from "rxjs";
 import { DateField } from "@shared/forms/date-field/date-field";
+import { FinanceFilter } from "../finance-filter/finance-filter";
 
 // Nhãn riêng của thanh lọc
 enum FilterLabel {
@@ -40,7 +41,7 @@ function syncControl<T>(control: FormControl<T>, value: T): void {
 // Bộ lọc chung hai tab. Chỉ phát thay đổi - trang ghi lên URL rồi đọc lại (URL là nguồn sự thật)
 @Component({
     selector: 'app-asset-filter-bar',
-    imports: [ReactiveFormsModule, MatFormField, MatLabel, MatPrefix, MatInput, MatSelect, MatSelectTrigger, MatOption, MatButton, MatIcon, OrgUnitPicker, SupplierPicker, AttributeFilter, DateField],
+    imports: [ReactiveFormsModule, MatFormField, MatLabel, MatPrefix, MatInput, MatSelect, MatSelectTrigger, MatOption, MatButton, MatIcon, OrgUnitPicker, SupplierPicker, AttributeFilter, DateField, FinanceFilter],
     templateUrl: './asset-filter-bar.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -52,6 +53,8 @@ export class AssetFilterBar {
     readonly orgUnits = input.required<readonly OrgUnitNodeResponse[]>();
     // Định nghĩa thuộc tính của loại đang lọc
     readonly definitions = input<readonly AttributeDefinitionResponse[]>([]);
+    // Có ASSET_FINANCE_VIEW - thiếu quyền mà gửi financeRecorded thì server trả 403
+    readonly showFinance = input(false);
     readonly filterChange = output<AssetListFilterPatch>();
 
     protected readonly searchControl = new FormControl('', { nonNullable: true });
@@ -69,6 +72,9 @@ export class AssetFilterBar {
     });
     protected readonly selectedTypeName = computed(() => assetTypeNameOf(this.assetTypes(), this.query().assetTypeId));
     protected readonly hasFilters = computed(() => hasActiveFilters(this.query()));
+    // Hàng phụ: hạn bảo hành (tab tài sản), ô Tài chính (cả hai tab), thuộc tính, nút xóa
+    protected readonly showMoreRow = computed(() =>
+        this.isAssetTab() || this.showFinance() || !!this.query().assetTypeId || this.hasFilters());
 
     protected readonly label = FilterLabel;
     protected readonly fieldLabel = AssetFieldLabel;
@@ -122,6 +128,10 @@ export class AssetFilterBar {
 
     protected selectStatus(status: AssetStatus | null): void {
         this.filterChange.emit({ status });
+    }
+
+    protected selectFinanceRecorded(financeRecorded: boolean | null): void {
+        this.filterChange.emit({ financeRecorded });
     }
 
     protected setCriteria(attr: AttributeCriterion[]): void {

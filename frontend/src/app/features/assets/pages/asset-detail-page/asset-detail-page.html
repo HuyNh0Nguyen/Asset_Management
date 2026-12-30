@@ -32,7 +32,7 @@
 
 @if (asset(); as current) {
   <section class="page-card">
-    <mat-tab-group class="detail-tabs" animationDuration="0ms">
+    <mat-tab-group class="detail-tabs" animationDuration="0ms" [selectedIndex]="selectedTabIndex()">
       <mat-tab label="Thông tin chung">
         <dl class="detail-summary detail-tab-body">
           <div>
@@ -91,6 +91,18 @@
           <p class="technical-note">{{ current.technicalNote || message.NO_TECHNICAL_NOTE }}</p>
         </div>
       </mat-tab>
+
+      <!-- Không có finance -> tab không tồn tại (không phải tab rỗng) -->
+      @if (current.finance; as finance) {
+        <mat-tab [label]="financeText.TAB_LABEL">
+          <div class="detail-tab-body">
+            <app-finance-panel [kind]="financeKind" [targetId]="current.id" [finance]="finance"
+                               [canEdit]="canEditFinance()" [disposed]="isDisposed()"
+                               [suggestedMonths]="suggestedMonths()" [save]="saveFinance"
+                               (stale)="reloadAsset()" (missing)="backToList()" />
+          </div>
+        </mat-tab>
+      }
     </mat-tab-group>
   </section>
 }

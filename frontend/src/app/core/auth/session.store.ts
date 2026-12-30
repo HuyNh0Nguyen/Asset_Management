@@ -9,6 +9,7 @@ import { MENU_ITEMS } from "@core/layout/menu-items";
 import { AppUrl } from "@core/routing/route.path";
 import { StorageKey } from "./auth-header";
 import { skipErrorToast } from "@core/http/http-context";
+import { PermissionRequirement, permissionsOf } from "./permission-requirement";
 
 // Lỗi HTTP đã được error.interceptor xử lý - ở đây chỉ nuốt
 const ignoreError = (): void => undefined;
@@ -36,8 +37,9 @@ export class SessionStore {
         () => new Map<Permission, DataScope>((this.meState()?.permissions ?? []).map((grant) => [grant.code, grant.scope])),
     );
 
-    // Menu dựng theo mã quyền, không theo tên vai trò
-    readonly visibleMenuItems = computed<MenuItem[]>(() => MENU_ITEMS.filter((item) => this.hasPermission(item.permission)));
+    // Menu dựng theo mã quyền (any-of), không theo tên vai trò
+    readonly visibleMenuItems = computed<MenuItem[]>(() => 
+        MENU_ITEMS.filter((item) => this.hasAnyPermission(item.permission)));
 
     // TODO: Trang chủ tạm = mục menu đầu tiên người dùng thấy; phase 9 thay bằng Dashboard
     readonly homeUrl = computed<string>(() => this.visibleMenuItems()[0]?.url ?? AppUrl.PROBES);
@@ -52,6 +54,12 @@ export class SessionStore {
     // Không khai quyền = ai đăng nhập cũng thấy
     hasPermission(permission?: Permission): boolean {
         return !permission || this.grants().has(permission);
+    }
+
+    // Một trong các quyền; không khai / mảng rỗng = ai đăng nhập cũng thấy
+    hasAnyPermission(requirement?: PermissionRequirement): boolean {
+        const permissions = permissionsOf(requirement);
+        return permissions.length === 0 || permissions.some((permission) => this.grants().has(permission));
     }
 
     // Không toast mặc định: trang đăng nhập hiện lỗi dưới form

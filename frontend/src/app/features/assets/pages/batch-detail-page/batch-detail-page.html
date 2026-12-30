@@ -29,7 +29,7 @@
 
 @if (batch(); as current) {
   <section class="page-card">
-    <mat-tab-group class="detail-tabs" animationDuration="0ms">
+    <mat-tab-group class="detail-tabs" animationDuration="0ms" [selectedIndex]="selectedTabIndex()">
       <mat-tab label="Thông tin chung">
         <div class="detail-tab-body">
           <div class="quantity-grid">
@@ -89,6 +89,17 @@
           <p class="technical-note">{{ current.technicalNote || message.NO_TECHNICAL_NOTE }}</p>
         </div>
       </mat-tab>
+
+      @if (current.finance; as finance) {
+        <mat-tab [label]="financeText.TAB_LABEL">
+          <div class="detail-tab-body">
+            <app-finance-panel [kind]="financeKind" [targetId]="current.id" [finance]="finance"
+                               [canEdit]="canEditFinance()" [suggestedStartDate]="suggestedStartDate()"
+                               [suggestedMonths]="suggestedMonths()" [save]="saveFinance"
+                               (stale)="reloadBatch()" (missing)="backToList()" />
+          </div>
+        </mat-tab>
+      }
     </mat-tab-group>
   </section>
 }

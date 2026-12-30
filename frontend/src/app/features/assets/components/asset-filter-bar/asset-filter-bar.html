@@ -39,14 +39,19 @@
                        [label]="fieldLabel.SUPPLIER" />
 </div>
 
-<!-- Hàng phụ: hạn bảo hành, lọc thuộc tính, cuối hàng là nút xóa toàn bộ bộ lọc -->
-@if (isAssetTab() || query().assetTypeId || hasFilters()) {
+<!-- Hàng phụ: hạn bảo hành, ô Tài chính, lọc thuộc tính, cuối hàng là nút xóa toàn bộ bộ lọc -->
+@if (showMoreRow()) {
   <div class="asset-filter-more">
     @if (isAssetTab()) {
       <app-date-field class="asset-filter-date" [formControl]="warrantyFromControl" [label]="label.WARRANTY_FROM"
                       [max]="query().warrantyTo" />
       <app-date-field class="asset-filter-date" [formControl]="warrantyToControl" [label]="label.WARRANTY_TO"
                       [min]="query().warrantyFrom" />
+    }
+    @if (showFinance()) {
+      <!-- Chung cho hai tab; cùng khung bề rộng với ô ngày -->
+      <app-finance-filter class="asset-filter-date" [value]="query().financeRecorded"
+                          (valueChange)="selectFinanceRecorded($event)" />
     }
     @if (query().assetTypeId) {
       <app-attribute-filter class="asset-filter-attributes" [definitions]="definitions()" [criteria]="query().attr"

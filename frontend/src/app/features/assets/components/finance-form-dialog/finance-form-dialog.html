@@ -1,0 +1,41 @@
+<h2 mat-dialog-title>{{ isCreate ? text.DIALOG_CREATE : text.DIALOG_EDIT }}</h2>
+
+<mat-dialog-content>
+  <form id="financeForm" class="dialog-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <mat-form-field appearance="outline" class="form-field-full">
+      <mat-label>{{ costLabel }}</mat-label>
+      <input matInput type="number" inputmode="numeric" step="1" min="0" formControlName="cost" autocomplete="off" />
+      <span matTextSuffix>{{ currency }}</span>
+      <mat-hint>{{ costHint() }}</mat-hint>
+      <mat-error>{{ costError() }}</mat-error>
+    </mat-form-field>
+
+    <app-date-field formControlName="depreciationStartDate" [label]="label.START_DATE" [hint]="startHint"
+                    [error]="startError()" />
+
+    <mat-form-field appearance="outline" class="form-field-full">
+      <mat-label>{{ label.MONTHS }}</mat-label>
+      <input matInput type="number" inputmode="numeric" step="1" [min]="monthsMin" [max]="monthsMax"
+             formControlName="depreciationMonths" autocomplete="off" />
+      @if (monthsHint) {
+        <mat-hint>{{ monthsHint }}</mat-hint>
+      }
+      <mat-error>{{ monthsError() }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field-full">
+      <mat-label>{{ label.INVOICE }}</mat-label>
+      <input matInput formControlName="invoiceNumber" autocomplete="off" [maxlength]="invoiceMaxLength" />
+      <mat-error>{{ invoiceError() }}</mat-error>
+    </mat-form-field>
+
+    <p class="dialog-note">{{ text.OPTIONAL_NOTE }}</p>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Hủy</button>
+  <button mat-flat-button type="submit" form="financeForm" [disabled]="submitting()">
+    {{ submitting() ? 'Đang lưu...' : 'Lưu' }}
+  </button>
+</mat-dialog-actions>

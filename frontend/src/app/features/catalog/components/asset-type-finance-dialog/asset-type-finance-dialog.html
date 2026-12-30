@@ -1,0 +1,34 @@
+<h2 mat-dialog-title>{{ text.DIALOG_TITLE }}</h2>
+
+<mat-dialog-content>
+  <dl class="dialog-readonly">
+    <dt>{{ text.TYPE_LABEL }}</dt>
+    <dd>{{ type.name }} <span class="cell-code">({{ type.code }})</span></dd>
+  </dl>
+
+  <form id="assetTypeFinanceForm" class="dialog-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <mat-form-field appearance="outline" class="form-field-full">
+      <mat-label>{{ text.PRICE_LABEL }}</mat-label>
+      <input matInput type="number" inputmode="numeric" step="1" [min]="priceMin"
+             formControlName="referenceUnitPrice" autocomplete="off" />
+      <span matTextSuffix>{{ currency }}</span>
+      <mat-hint>{{ priceHint() }}</mat-hint>
+      <mat-error>{{ priceError() }}</mat-error>
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="form-field-full">
+      <mat-label>{{ text.MONTHS_LABEL }}</mat-label>
+      <input matInput type="number" inputmode="numeric" step="1" [min]="monthsMin" [max]="monthsMax"
+             formControlName="defaultDepreciationMonths" autocomplete="off" />
+      <mat-hint>{{ text.MONTHS_HINT }}</mat-hint>
+      <mat-error>{{ monthsError() }}</mat-error>
+    </mat-form-field>
+  </form>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button type="button" mat-dialog-close>Hủy</button>
+  <button mat-flat-button type="submit" form="assetTypeFinanceForm" [disabled]="submitting()">
+    {{ submitting() ? 'Đang lưu...' : 'Lưu' }}
+  </button>
+</mat-dialog-actions>

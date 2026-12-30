@@ -12,16 +12,20 @@ import { AppUrl, RoutePath } from "@core/routing/route.path";
 import { AssetMessage } from "../../assets-messages";
 import { AssetBreakpoint, BatchGroupColumn, COUNTER_STATUSES, counterOf, DATE_FORMAT, DESKTOP_GROUP_COLUMNS, PHONE_GROUP_COLUMNS, TABLET_GROUP_COLUMNS } from "../../data/asset-ui";
 import { map } from "rxjs";
+import { FinanceCell } from "../finance-cell/finance-cell";
+import { FinanceCellPart, FinanceFieldLabel, FinanceKind } from "../../data/finance-ui";
+import { FinanceMessage } from "../../finance-messages";
 
 // Khóa nhóm: loại + tên không phân biệt hoa thường (khớp collation _ci)
 function groupKey(group: BatchGroupResponse): string {
     return `${group.assetType.id}:${group.name.toLocaleLowerCase()}`;
 }
 
-// Bảng tab Tồn kho theo lô: dòng nhóm mở rộng ra các lô đã có sẵn trong phản hồi - không gọi thêm API
+// Bảng tab Tồn kho theo lô: dòng nhóm mở rộng ra các lô đã có sẵn trong phản hồi - không gọi thêm API.
+// Dòng nhóm không có cột tiền; chỉ bảng lô mở rộng có Đơn giá / Còn lại theo từng lô
 @Component({
     selector: 'app-batch-group-table',
-    imports: [MatTableModule, MatSort, MatSortHeader, MatIcon, DatePipe],
+    imports: [MatTableModule, MatSort, MatSortHeader, MatIcon, DatePipe, FinanceCell],
     templateUrl: './batch-group-table.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
 })
@@ -32,6 +36,7 @@ export class BatchGroupTable {
 
     readonly groups = input.required<readonly BatchGroupResponse[]>();
     readonly sort = input.required<Sort>();
+    readonly showFinance = input(false);
     readonly sortChange = output<Sort>();
 
     private readonly expandedKeys = signal<ReadonlySet<string>>(new Set());
@@ -60,6 +65,10 @@ export class BatchGroupTable {
     protected readonly emptyValue = AssetMessage.EMPTY_VALUE;
     protected readonly inactiveStatus = CatalogStatus.INACTIVE;
     protected readonly inactiveLabel = CATALOG_STATUS_LABELS[CatalogStatus.INACTIVE];
+    protected readonly financeKind = FinanceKind.BATCH;
+    protected readonly financePart = FinanceCellPart;
+    protected readonly unitCostLabel = FinanceFieldLabel.UNIT_COST;
+    protected readonly residualLabel = FinanceMessage.RESIDUAL_COLUMN;
     protected readonly trackGroup = (_: number, group: BatchGroupResponse): string => groupKey(group);
 
     protected isExpanded(group: BatchGroupResponse): boolean {

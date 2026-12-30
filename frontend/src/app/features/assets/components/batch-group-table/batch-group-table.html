@@ -84,6 +84,10 @@
                 @for (status of counterStatuses; track status) {
                   <th class="cell-number">{{ statusLabels[status] }}</th>
                 }
+                @if (showFinance()) {
+                  <th class="cell-number">{{ unitCostLabel }}</th>
+                  <th class="cell-number">{{ residualLabel }}</th>
+                }
               </tr>
             </thead>
             <tbody>
@@ -102,6 +106,15 @@
                   <td class="cell-number cell-primary">{{ batch.quantity }}</td>
                   @for (status of counterStatuses; track status) {
                     <td class="cell-number">{{ counterOf(batch, status) }}</td>
+                  }
+                  <!-- Theo đơn vị quản lý của chính lô: lô ngoài phạm vi tài chính hiện — -->
+                  @if (showFinance()) {
+                    <td class="cell-number">
+                      <app-finance-cell [kind]="financeKind" [finance]="batch.finance" [part]="financePart.COST" />
+                    </td>
+                    <td class="cell-number">
+                      <app-finance-cell [kind]="financeKind" [finance]="batch.finance" [part]="financePart.RESIDUAL" />
+                    </td>
                   }
                 </tr>
               }

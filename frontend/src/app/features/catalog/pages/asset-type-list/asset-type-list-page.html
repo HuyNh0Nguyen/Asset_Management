@@ -1,11 +1,13 @@
 <header class="page-header">
   <h1 class="page-title">Loại tài sản</h1>
-  <div class="page-actions">
-    <button mat-flat-button type="button" (click)="create()">
-      <mat-icon>add</mat-icon>
-      Thêm loại
-    </button>
-  </div>
+  @if (canManage()) {
+    <div class="page-actions">
+      <button mat-flat-button type="button" (click)="create()">
+        <mat-icon>add</mat-icon>
+        Thêm loại
+      </button>
+    </div>
+  }
 </header>
 
 <section class="page-card">
@@ -57,6 +59,19 @@
             {{ usageSummary(type.usage) }}
           } @else {
             <span class="cell-muted">—</span>
+          }
+        </td>
+      </ng-container>
+
+      <!-- Chưa khai = loại chưa mở đề xuất (BR-18) -->
+      <ng-container [matColumnDef]="Column.REFERENCE_UNIT_PRICE">
+        <th mat-header-cell *matHeaderCellDef class="cell-number">{{ financeText.PRICE_LABEL }}</th>
+        <td mat-cell *matCellDef="let type" class="cell-number">
+          @let price = type.finance?.referenceUnitPrice ?? null;
+          @if (price !== null) {
+            <span class="cell-nowrap">{{ price | money }}</span>
+          } @else {
+            <app-status-chip [label]="financeText.NOT_SET" [tone]="warningTone" />
           }
         </td>
       </ng-container>

@@ -11,19 +11,24 @@ import { MatProgressBar } from "@angular/material/progress-bar";
 import { MatSlideToggle } from "@angular/material/slide-toggle";
 import { MatTableModule } from "@angular/material/table";
 import { Router } from "@angular/router";
-import { AssetTypeAction, AssetTypeResponse, CatalogStatus } from "@api/models";
+import { AssetTypeAction, AssetTypeResponse, CatalogStatus, Permission } from "@api/models";
 import { ASSET_TYPE_ACTION_LABELS } from "@core/i18n/labels.vi";
 import { AppUrl } from "@core/routing/route.path";
 import { CatalogMessage, usageSummary } from "../../catalog-messages";
 import { AssetTypeActions } from "../../data/asset-type-actions";
 import { AssetTypesStore } from "../../data/asset-types.store";
-import { ASSET_TYPE_ACTION_ICONS, ASSET_TYPE_MENU_ACTIONS, AssetTypeColumn, CatalogBreakpoint, catalogStatusLabel, catalogStatusTone, DESKTOP_ASSET_TYPE_COLUMNS, PHONE_ASSET_TYPE_COLUMNS, trackingModeLabel } from "../../data/catalog-ui";
+import { ASSET_TYPE_ACTION_ICONS, ASSET_TYPE_MENU_ACTIONS, AssetTypeColumn, assetTypeColumnsWithPrice, CatalogBreakpoint, catalogStatusLabel, catalogStatusTone, DESKTOP_ASSET_TYPE_COLUMNS, PHONE_ASSET_TYPE_COLUMNS, trackingModeLabel } from "../../data/catalog-ui";
 import { normalizeSearchText } from "@shared/text/normalize-search-text";
 import { StatusChip } from "@shared/ui/status-chip/status-chip";
 import { map } from "rxjs";
 import { ActionOutcome, needsReload } from "@shared/ui/confirm-dialog/confirm-and-run";
+import { MoneyPipe } from "@shared/text/money.pipe";
+import { SessionStore } from "@core/auth/session.store";
+import { CatalogFinanceMessage } from "../../catalog-finance-messages";
+import { StatusTone } from "@shared/ui/status-chip/status-tone";
 
-// Trọn danh sách (không phân trang), lọc phía client; bấm dòng -> trang chi tiết
+// Trọn danh sách (không phân trang), lọc phía client; bấm dòng -> trang chi tiết.
+// Mở cho CATALOG_MANAGE hoặc ASSET_FINANCE_VIEW - nút và menu theo quyền / allowedActions
 @Component({
     selector: 'app-asset-type-list-page',
     imports: [
@@ -41,6 +46,7 @@ import { ActionOutcome, needsReload } from "@shared/ui/confirm-dialog/confirm-an
         MatSlideToggle,
         MatProgressBar,
         StatusChip,
+        MoneyPipe,
     ],
     templateUrl: './asset-type-list-page.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -50,6 +56,7 @@ export class AssetTypeListPage {
     private readonly store = inject(AssetTypesStore);
     private readonly actions = inject(AssetTypeActions);
     private readonly router = inject(Router);
+    private readonly session = inject(SessionStore);
     private readonly viewContainerRef = inject(ViewContainerRef);
 
     protected readonly isPhone = toSignal(
@@ -63,7 +70,13 @@ export class AssetTypeListPage {
     private readonly search = toSignal(this.searchControl.valueChanges, { initialValue: '' });
     private readonly hideInactive = toSignal(this.hideInactiveControl.valueChanges, { initialValue: false });
 
-    protected readonly columns = computed(() => (this.isPhone() ? PHONE_ASSET_TYPE_COLUMNS : DESKTOP_ASSET_TYPE_COLUMNS));
+    // Nút "Thêm loại": route đã mở cho Kế toán nên phải chặn theo quyền (backend vẫn 403)
+    protected readonly canManage = computed(() => this.session.hasPermission(Permission.CATALOG_MANAGE));
+    // ANY_SCOPE: hoặc mọi dòng có finance, hoặc không dòng nào
+    protected readonly showPrice = computed(() => this.store.types().some((type) => !!type.finance));
+    protected readonly columns = computed(() => (this.isPhone() 
+        ? PHONE_ASSET_TYPE_COLUMNS 
+        : assetTypeColumnsWithPrice(DESKTOP_ASSET_TYPE_COLUMNS, this.showPrice())));
     protected readonly rows = computed(() => {
         const keyword = normalizeSearchText(this.search());
         return this.store.types().filter((type) =>
@@ -81,6 +94,8 @@ export class AssetTypeListPage {
     protected readonly deleteAction = AssetTypeAction.DELETE;
     protected readonly inactiveStatus = CatalogStatus.INACTIVE;
     protected readonly usageSummary = usageSummary;
+    protected readonly financeText = CatalogFinanceMessage;
+    protected readonly warningTone = StatusTone.WARNING;
 
     constructor() {
         this.store.load();
@@ -124,6 +139,9 @@ export class AssetTypeListPage {
                 return;
             case AssetTypeAction.DELETE:
                 this.actions.delete(type).subscribe((outcome) => this.reloadIfNeeded(outcome));
+                return;
+            case AssetTypeAction.EDIT_FINANCE:
+                this.openDetail(type);
                 return;
         }
     }

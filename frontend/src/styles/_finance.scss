@@ -1,0 +1,83 @@
+// Nhóm Tài chính [TC]: ô bảng, tab chi tiết tài sản / lô, thẻ thông số của loại tài sản
+
+// Ô Tài chính trong bảng: số tiền + dòng phụ "Còn lại"
+app-finance-cell {
+  display: block;
+}
+
+// ---------- tab Tài chính ----------
+.finance-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Chưa ghi nhận: khối trống + nút Ghi nhận
+.finance-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 32px 16px;
+  border: 1px dashed var(--app-border);
+  border-radius: var(--app-radius);
+  text-align: center;
+  color: var(--app-text-muted);
+}
+
+.finance-empty-icon {
+  width: 40px;
+  height: 40px;
+  font-size: 40px;
+}
+
+.finance-empty-text {
+  margin: 0;
+}
+
+// Khối khấu hao: 4 ô - nền là .quantity-grid / .quantity-tile (_assets)
+.quantity-grid.finance-tiles {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 0;
+
+  .quantity-tile-value {
+    overflow-wrap: anywhere;
+  }
+}
+
+// Chưa đủ thông tin: dòng cảnh báo nhẹ (khuôn .dialog-alert)
+.finance-incomplete {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border-left: 3px solid var(--app-warning);
+  border-radius: var(--app-radius);
+  background: color-mix(in srgb, var(--app-warning) 8%, transparent);
+
+  .mat-icon {
+    flex: none;
+    color: var(--app-warning);
+  }
+}
+
+.finance-note {
+  margin: 0;
+  font: var(--mat-sys-body-small);
+  color: var(--app-text-muted);
+}
+
+// iPad dọc: khối khấu hao 2 cột
+@media (max-width: 1023.98px) {
+  .quantity-grid.finance-tiles {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// Điện thoại: nút Ghi nhận trải hết bề ngang
+@media (max-width: 599.98px) {
+  .finance-empty .mat-mdc-button-base {
+    width: 100%;
+  }
+}

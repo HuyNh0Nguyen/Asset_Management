@@ -57,6 +57,46 @@
     </dl>
   </section>
 
+  <!-- Vắng finance (không có ASSET_FINANCE_VIEW) -> không có thẻ -->
+  @if (current.finance; as finance) {
+    <section class="page-card">
+      <div class="section-header">
+        <h2 class="section-title">{{ financeText.CARD_TITLE }}</h2>
+        @if (canEditFinance()) {
+          <button mat-stroked-button type="button" (click)="openFinanceDialog()">
+            <mat-icon>edit</mat-icon>
+            {{ financeText.EDIT }}
+          </button>
+        }
+      </div>
+      <dl class="detail-summary">
+        <div>
+          <dt>{{ financeText.PRICE_LABEL }}</dt>
+          <dd>
+            <!-- null (server) và undefined (kiểu sinh tự động) đều là chưa khai -->
+            @let price = finance.referenceUnitPrice ?? null;
+            @if (price !== null) {
+              {{ price | money }}
+            } @else {
+              <app-status-chip [label]="financeText.PRICE_NOT_SET" [tone]="warningTone" />
+            }
+          </dd>
+        </div>
+        <div>
+          <dt>{{ financeText.MONTHS_LABEL }}</dt>
+          <dd>
+            @let months = finance.defaultDepreciationMonths ?? null;
+            @if (months !== null) {
+              {{ months }} {{ financeText.MONTH_UNIT }}
+            } @else {
+              {{ financeText.NOT_SET }}
+            }
+          </dd>
+        </div>
+      </dl>
+    </section>
+  }
+
   <section class="page-card">
     <div class="section-header">
       <h2 class="section-title">Thuộc tính</h2>

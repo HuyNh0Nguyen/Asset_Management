@@ -3,5 +3,6 @@
 
 export enum AssetAction {
   EDIT = 'EDIT',
-  DELETE = 'DELETE'
+  DELETE = 'DELETE',
+  EDIT_FINANCE = 'EDIT_FINANCE'
 }

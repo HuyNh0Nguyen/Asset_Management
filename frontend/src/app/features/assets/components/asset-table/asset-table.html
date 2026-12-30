@@ -56,6 +56,15 @@
     </td>
   </ng-container>
 
+  <!-- sort=originalCost (NULL lên đầu khi tăng dần); ô: — / Chưa ghi nhận / nguyên giá + còn lại -->
+  <ng-container [matColumnDef]="Column.FINANCE">
+    <th mat-header-cell *matHeaderCellDef mat-sort-header arrowPosition="before" class="cell-number">{{ financeLabel }}</th>
+    <td mat-cell *matCellDef="let asset" class="cell-number">
+      <app-finance-cell [kind]="financeKind" [finance]="asset.finance" />
+    </td>
+  </ng-container>
+
+
   <ng-container [matColumnDef]="Column.STATUS">
     <th mat-header-cell *matHeaderCellDef>Trạng thái</th>
     <td mat-cell *matCellDef="let asset">

@@ -17,6 +17,7 @@ export interface ListBatchGroups$Params {
   managingUnitId?: string;
   supplierId?: string;
   attr?: Array<string>;
+  financeRecorded?: boolean;
 
 /**
  * Zero-based page index (0..N)
@@ -43,6 +44,7 @@ export function listBatchGroups(http: HttpClient, rootUrl: string, params?: List
     rb.query('managingUnitId', params.managingUnitId, {});
     rb.query('supplierId', params.supplierId, {});
     rb.query('attr', params.attr, {});
+    rb.query('financeRecorded', params.financeRecorded, {});
     rb.query('page', params.page, {});
     rb.query('size', params.size, {});
     rb.query('sort', params.sort, {});
