@@ -25,6 +25,8 @@ export type { DeleteAssetType$Params as DeleteAssetType$Params } from './fn/cata
 export { deleteAssetType as deleteAssetType } from './fn/catalog/delete-asset-type';
 export type { DeactivateAssetType$Params as DeactivateAssetType$Params } from './fn/catalog/deactivate-asset-type';
 export { deactivateAssetType as deactivateAssetType } from './fn/catalog/deactivate-asset-type';
+export type { UpdateAssetTypeFinance$Params as UpdateAssetTypeFinance$Params } from './fn/catalog/update-asset-type-finance';
+export { updateAssetTypeFinance as updateAssetTypeFinance } from './fn/catalog/update-asset-type-finance';
 export type { ReactivateAssetType$Params as ReactivateAssetType$Params } from './fn/catalog/reactivate-asset-type';
 export { reactivateAssetType as reactivateAssetType } from './fn/catalog/reactivate-asset-type';
 export type { ListSuppliers$Params as ListSuppliers$Params } from './fn/catalog/list-suppliers';
@@ -55,6 +57,8 @@ export type { UpdateAsset$Params as UpdateAsset$Params } from './fn/assets/updat
 export { updateAsset as updateAsset } from './fn/assets/update-asset';
 export type { DeleteAsset$Params as DeleteAsset$Params } from './fn/assets/delete-asset';
 export { deleteAsset as deleteAsset } from './fn/assets/delete-asset';
+export type { UpdateAssetFinance$Params as UpdateAssetFinance$Params } from './fn/assets/update-asset-finance';
+export { updateAssetFinance as updateAssetFinance } from './fn/assets/update-asset-finance';
 export type { ListBatchGroups$Params as ListBatchGroups$Params } from './fn/assets/list-batch-groups';
 export { listBatchGroups as listBatchGroups } from './fn/assets/list-batch-groups';
 export type { CreateBatch$Params as CreateBatch$Params } from './fn/assets/create-batch';
@@ -65,6 +69,8 @@ export type { UpdateBatch$Params as UpdateBatch$Params } from './fn/assets/updat
 export { updateBatch as updateBatch } from './fn/assets/update-batch';
 export type { DeleteBatch$Params as DeleteBatch$Params } from './fn/assets/delete-batch';
 export { deleteBatch as deleteBatch } from './fn/assets/delete-batch';
+export type { UpdateBatchFinance$Params as UpdateBatchFinance$Params } from './fn/assets/update-batch-finance';
+export { updateBatchFinance as updateBatchFinance } from './fn/assets/update-batch-finance';
 export type { ChangePassword$Params as ChangePassword$Params } from './fn/auth/change-password';
 export { changePassword as changePassword } from './fn/auth/change-password';
 export type { Login$Params as Login$Params } from './fn/auth/login';

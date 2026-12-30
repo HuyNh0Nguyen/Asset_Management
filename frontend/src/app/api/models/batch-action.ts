@@ -4,5 +4,6 @@
 export enum BatchAction {
   EDIT = 'EDIT',
   CHANGE_QUANTITY = 'CHANGE_QUANTITY',
-  DELETE = 'DELETE'
+  DELETE = 'DELETE',
+  EDIT_FINANCE = 'EDIT_FINANCE'
 }

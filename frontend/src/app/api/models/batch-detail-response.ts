@@ -5,6 +5,7 @@ import { AssetSupplierRefResponse } from '../models/asset-supplier-ref-response'
 import { AssetTypeRefResponse } from '../models/asset-type-ref-response';
 import { AssetUnitRefResponse } from '../models/asset-unit-ref-response';
 import { BatchAction } from '../models/batch-action';
+import { BatchFinanceResponse } from '../models/batch-finance-response';
 import { BatchRefResponse } from '../models/batch-ref-response';
 
 /**
@@ -21,6 +22,7 @@ export interface BatchDetailResponse {
   code: string;
   createdAt: string;
   disposedQuantity: number;
+  finance?: BatchFinanceResponse;
   id: string;
   location?: string;
   maintenanceQuantity: number;

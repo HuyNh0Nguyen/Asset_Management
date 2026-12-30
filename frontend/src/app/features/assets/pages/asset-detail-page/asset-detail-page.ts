@@ -1,6 +1,6 @@
 import { DatePipe } from "@angular/common";
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from "@angular/core";
-import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { takeUntilDestroyed, toSignal } from "@angular/core/rxjs-interop";
 import { MatButton, MatIconButton } from "@angular/material/button";
 import { MatDialog } from "@angular/material/dialog";
 import { MatIcon } from "@angular/material/icon";
@@ -9,11 +9,11 @@ import { MatTab, MatTabGroup } from "@angular/material/tabs";
 import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { AssetAction, AssetDetailResponse, AssetStatus, AttributeDefinitionResponse, CatalogStatus } from "@api/models";
 import { ASSET_ACTION_LABELS, ASSET_STATUS_LABELS, CATALOG_STATUS_LABELS } from "@core/i18n/labels.vi";
-import { AppUrl, RouteParamKey, RoutePath } from "@core/routing/route.path";
+import { AppUrl, QueryParamKey, RouteParamKey, RoutePath } from "@core/routing/route.path";
 import { AssetKindLabel, AssetMessage, deleteConfirmMessage } from "../../assets-messages";
 import { AssetDetailStore } from "../../data/asset-detail.store";
 import { AssetReferenceStore } from "../../data/asset-reference.store";
-import { ASSET_ACTION_ICONS, ASSET_HEADER_ACTIONS, ASSET_STATUS_TONES, AssetFieldLabel, DATE_FORMAT, DATE_TIME_FORMAT, isPastDate } from "../../data/asset-ui";
+import { ASSET_ACTION_ICONS, ASSET_HEADER_ACTIONS, ASSET_STATUS_TONES, AssetDetailTab, AssetFieldLabel, DATE_FORMAT, DATE_TIME_FORMAT, FINANCE_TAB_INDEX, isPastDate } from "../../data/asset-ui";
 import { AttributeValueList } from "@shared/forms/attribute-value-list/attribute-value-list";
 import { ActionOutcome, confirmAndRun, needsReload } from "@shared/ui/confirm-dialog/confirm-and-run";
 import { ConfirmTone } from "@shared/ui/confirm-dialog/confirm-dialog.model";
@@ -21,11 +21,16 @@ import { StatusChip } from "@shared/ui/status-chip/status-chip";
 import { StatusTone } from "@shared/ui/status-chip/status-tone";
 import { ToastService } from "@shared/ui/toast/toast.service";
 import { catchError, distinctUntilChanged, EMPTY, map, of, switchMap } from "rxjs";
+import { defaultMonthsOf, FinanceKind, toAssetFinanceRequest } from "../../data/finance-ui";
+import { FinanceMessage } from "../../finance-messages";
+import { FinancePanel } from "../../components/finance-panel/finance-panel";
+import { FinanceSaveFn } from "../../components/finance-form-dialog/finance-form-dialog.model";
 
-// Chỉ tiết tài sản: nút đầu trang dựng chỉ từ allowedActions. Ngoài phạm vi -> 404 như không tồn tại
+// Chi tiết tài sản: nút đầu trang dựng chỉ từ allowedActions. Ngoài phạm vi -> 404 như không tồn tại.
+// Tab Tài chính chỉ tồn tại khi response có khóa finance
 @Component({
     selector: 'app-asset-detail-page',
-    imports: [RouterLink, DatePipe, MatButton, MatIconButton, MatIcon, MatProgressBar, MatTabGroup, MatTab, StatusChip, AttributeValueList],
+    imports: [RouterLink, DatePipe, MatButton, MatIconButton, MatIcon, MatProgressBar, MatTabGroup, MatTab, StatusChip, AttributeValueList, FinancePanel],
     templateUrl: './asset-detail-page.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
     providers: [AssetDetailStore],
@@ -39,6 +44,12 @@ export class AssetDetailPage {
     private readonly dialog = inject(MatDialog);
     private readonly toast = inject(ToastService);
 
+    // ?tab=finance - widget phase 9 trỏ thẳng tới tab Tài chính
+    private readonly requestedTab = toSignal(
+        this.route.queryParamMap.pipe(map((params) => params.get(QueryParamKey.TAB))),
+        { initialValue: null },
+    );
+
     protected readonly asset = this.store.asset;
     protected readonly loading = this.store.loading;
     // Gồm cả INACTIVE - giá trị cũ vẫn hiện kèm nhãn "ngừng dùng"
@@ -48,6 +59,21 @@ export class AssetDetailPage {
         return asset ? ASSET_HEADER_ACTIONS.filter((action) => asset.allowedActions.includes(action)) : [];
     });
     protected readonly supplierInactive = computed(() => this.asset()?.supplier.status === CatalogStatus.INACTIVE);
+
+    // ---------- Tài chính ----------
+    protected readonly canEditFinance = computed(() =>
+        this.asset()?.allowedActions.includes(AssetAction.EDIT_FINANCE) ?? false);
+    protected readonly isDisposed = computed(() => this.asset()?.status === AssetStatus.DISPOSED);
+    // Gợi ý số tháng = mặc định của loại
+    protected readonly suggestedMonths = computed(() =>
+        defaultMonthsOf(this.reference.assetTypes(), this.asset()?.assetType.id));
+    // Không có finance -> về tab đầu
+    protected readonly selectedTabIndex = computed(() =>
+        this.requestedTab() === AssetDetailTab.FINANCE && this.asset()?.finance ? FINANCE_TAB_INDEX : 0);
+    protected readonly saveFinance: FinanceSaveFn = (id, value) =>
+        this.store.updateFinance(id, toAssetFinanceRequest(value));
+    protected readonly financeKind = FinanceKind.ASSET;
+    protected readonly financeText = FinanceMessage;
 
     protected readonly listUrl = AppUrl.ASSETS;
     protected readonly label = AssetFieldLabel;
@@ -99,7 +125,20 @@ export class AssetDetailPage {
             case AssetAction.DELETE:
                 this.confirmDelete(asset);
                 return;
+            // Nút nằm trong tab Tài chính, không lên thanh đầu trang
+            case AssetAction.EDIT_FINANCE:
+                return;
         }
+    }
+
+    // Form tài chính đóng vì quyền / trạng thái vừa đổi (403 / 422 / 409): nạp lại để tab và nút theo dữ liệu mới
+    protected reloadAsset(): void {
+        this.store.reload();
+    }
+
+    // 404 khi lưu tài chính: tài sản vừa bị xóa nhập nhầm
+    protected backToList(): void {
+        void this.router.navigateByUrl(AppUrl.ASSETS);
     }
 
     private confirmDelete(asset: AssetDetailResponse): void {

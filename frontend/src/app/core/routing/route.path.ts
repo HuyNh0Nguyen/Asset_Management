@@ -63,6 +63,7 @@ export enum QueryParamKey {
     WARRANTY_TO = 'warrantyTo',
     // Lặp: attr=<mã>:<EQ|CONTAINS>:<giá trị>
     ATTR = 'attr',
+    FINANCE_RECORDED = 'financeRecorded',
 }
 
 // Khóa route data dùng chung

@@ -3,6 +3,7 @@
 
 import { AssetSupplierRefResponse } from '../models/asset-supplier-ref-response';
 import { AssetUnitRefResponse } from '../models/asset-unit-ref-response';
+import { BatchFinanceResponse } from '../models/batch-finance-response';
 
 /**
  * Batch row inside a group
@@ -13,6 +14,7 @@ export interface BatchListItemResponse {
   code: string;
   createdAt: string;
   disposedQuantity: number;
+  finance?: BatchFinanceResponse;
   id: string;
   location?: string;
   maintenanceQuantity: number;

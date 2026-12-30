@@ -54,6 +54,8 @@ import { SupplierOptionResponse } from '../models/supplier-option-response';
 import { SupplierResponse } from '../models/supplier-response';
 import { updateAssetType } from '../fn/catalog/update-asset-type';
 import { UpdateAssetType$Params } from '../fn/catalog/update-asset-type';
+import { updateAssetTypeFinance } from '../fn/catalog/update-asset-type-finance';
+import { UpdateAssetTypeFinance$Params } from '../fn/catalog/update-asset-type-finance';
 import { updateAttributeDefinition } from '../fn/catalog/update-attribute-definition';
 import { UpdateAttributeDefinition$Params } from '../fn/catalog/update-attribute-definition';
 import { updateSupplier } from '../fn/catalog/update-supplier';
@@ -482,6 +484,41 @@ export class CatalogService extends BaseService {
     const resp = this.deactivateAssetType$Response(params, context);
     return resp.pipe(
       map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `updateAssetTypeFinance()` */
+  static readonly UpdateAssetTypeFinancePath = '/api/asset-types/{id}/finance';
+
+  /**
+   * Set the finance parameters of an asset type.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `updateAssetTypeFinance()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateAssetTypeFinance$Response(params: UpdateAssetTypeFinance$Params, context?: HttpContext): Observable<StrictHttpResponse<AssetTypeResponse>> {
+    const obs = updateAssetTypeFinance(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Set the finance parameters of an asset type.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `updateAssetTypeFinance$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateAssetTypeFinance(params: UpdateAssetTypeFinance$Params, context?: HttpContext): Observable<AssetTypeResponse> {
+    const resp = this.updateAssetTypeFinance$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<AssetTypeResponse>): AssetTypeResponse => r.body)
     );
   }
 

@@ -27,8 +27,13 @@ import { StatusChip } from "@shared/ui/status-chip/status-chip";
 import { ToastService } from "@shared/ui/toast/toast.service";
 import { map, Observable } from "rxjs";
 import { ActionOutcome, confirmAndRun, needsReload } from "@shared/ui/confirm-dialog/confirm-and-run";
+import { MoneyPipe } from "@shared/text/money.pipe";
+import { CatalogFinanceMessage } from "../../catalog-finance-messages";
+import { StatusTone } from "@shared/ui/status-chip/status-tone";
+import { AssetTypeFinanceDialogData, AssetTypeFinanceResult } from "../../components/asset-type-finance-dialog/asset-type-finance-dialog.model";
+import { AssetTypeFinanceDialog } from "../../components/asset-type-finance-dialog/asset-type-finance-dialog";
 
-// Trang riêng theo :id (khuôn role-editor): thông tin loại + bảng thuộc tính + xem trước form nhập
+// Trang riêng theo :id (khuôn role-editor): thông tin loại + thông số tài chính + bảng thuộc tính + xem trước form nhập
 @Component({
     selector: 'app-asset-type-detail-page',
     imports: [
@@ -47,6 +52,7 @@ import { ActionOutcome, confirmAndRun, needsReload } from "@shared/ui/confirm-di
         MatExpansionPanelTitle,
         StatusChip,
         DynamicAttributeForm,
+        MoneyPipe,
     ],
     templateUrl: './asset-type-detail-page.html',
     changeDetection: ChangeDetectionStrategy.OnPush,
@@ -75,6 +81,9 @@ export class AssetTypeDetailPage {
     protected readonly sortedDefinitions = computed(() => sortDefinitions(this.definitions()));
     protected readonly columns = computed(() => (this.isPhone() ? PHONE_ATTRIBUTE_COLUMNS : DESKTOP_ATTRIBUTE_COLUMNS));
     protected readonly canEdit = computed(() => this.type()?.allowedActions.includes(AssetTypeAction.EDIT) ?? false);
+    // Không cần CATALOG_MANAGE - quyết định từ allowedActions của server
+    protected readonly canEditFinance = computed(() =>
+        this.type()?.allowedActions.includes(AssetTypeAction.EDIT_FINANCE) ?? false);
     protected readonly headerActions = computed(() => {
         const type = this.type();
         return type ? ASSET_TYPE_MENU_ACTIONS.filter((action) => type.allowedActions.includes(action)) : [];
@@ -99,6 +108,8 @@ export class AssetTypeDetailPage {
     protected readonly yesNo = YesNoLabel;
     protected readonly message = CatalogMessage;
     protected readonly usageSummary = usageSummary;
+    protected readonly financeText = CatalogFinanceMessage;
+    protected readonly warningTone = StatusTone.WARNING;
 
     constructor() {
         // 404 đã được interceptor toast
@@ -138,7 +149,30 @@ export class AssetTypeDetailPage {
                     }
                 });
                 return;
+            case AssetTypeAction.EDIT_FINANCE:
+                this.openFinanceDialog();
+                return;
         }
+    }
+
+    // Sửa đơn giá tham chiếu / số tháng khấu hao mặc định
+    protected openFinanceDialog(): void {
+        const type = this.type();
+        if (!type) {
+            return;
+        }
+        const data: AssetTypeFinanceDialogData = { type, save: (id, body) => this.store.updateFinance(id, body) };
+        this.dialog
+            .open<AssetTypeFinanceDialog, AssetTypeFinanceDialogData, AssetTypeFinanceResult>(
+                AssetTypeFinanceDialog, appDialogConfig(data, DialogWidth.NARROW, this.viewContainerRef)
+            )
+            .afterClosed()
+            .subscribe((result) => {
+                // Lưu xong: store đã thay loại. null = quyền / dữ liệu vừa đổi -> nạp lại
+                if (result === null) {
+                    this.store.reload();
+                }
+            });
     }
 
     // definition vắng = thêm mới

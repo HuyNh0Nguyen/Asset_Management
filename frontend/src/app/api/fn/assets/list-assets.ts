@@ -19,6 +19,7 @@ export interface ListAssets$Params {
   warrantyFrom?: string;
   warrantyTo?: string;
   attr?: Array<string>;
+  financeRecorded?: boolean;
 
 /**
  * Zero-based page index (0..N)
@@ -47,6 +48,7 @@ export function listAssets(http: HttpClient, rootUrl: string, params?: ListAsset
     rb.query('warrantyFrom', params.warrantyFrom, {});
     rb.query('warrantyTo', params.warrantyTo, {});
     rb.query('attr', params.attr, {});
+    rb.query('financeRecorded', params.financeRecorded, {});
     rb.query('page', params.page, {});
     rb.query('size', params.size, {});
     rb.query('sort', params.sort, {});

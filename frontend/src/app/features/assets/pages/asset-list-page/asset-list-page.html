@@ -26,17 +26,22 @@
   <mat-tab-nav-panel #tabPanel>
     <app-asset-filter-bar [query]="query()" [assetTypes]="reference.assetTypes()" [suppliers]="reference.suppliers()"
                           [orgUnits]="reference.orgUnits()" [definitions]="definitions()"
-                          (filterChange)="applyFilter($event)" />
+                          [showFinance]="showFinance()" (filterChange)="applyFilter($event)" />
 
+    @if (financeNarrowed()) {
+      <p class="page-hint">{{ narrowedHint }}</p>
+    }
     @if (isAssetTab()) {
       <app-server-table [total]="store.assetTotal()" [page]="query().page" [size]="query().size"
                         [loading]="store.loading()" [emptyText]="emptyText()" (pageChange)="changePage($event)">
-        <app-asset-table [assets]="store.assets()" [sort]="sort()" (sortChange)="changeSort($event)" />
+        <app-asset-table [assets]="store.assets()" [sort]="sort()" [showFinance]="showFinance()"
+                         (sortChange)="changeSort($event)" />
       </app-server-table>
     } @else {
       <app-server-table [total]="store.groupTotal()" [page]="query().page" [size]="query().size"
                         [loading]="store.loading()" [emptyText]="emptyText()" (pageChange)="changePage($event)">
-        <app-batch-group-table [groups]="store.groups()" [sort]="sort()" (sortChange)="changeSort($event)" />
+        <app-batch-group-table [groups]="store.groups()" [sort]="sort()" [showFinance]="showFinance()"
+                               (sortChange)="changeSort($event)" />
       </app-server-table>
     }
   </mat-tab-nav-panel>

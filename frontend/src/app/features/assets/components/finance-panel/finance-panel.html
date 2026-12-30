@@ -1,0 +1,88 @@
+<section class="finance-panel">
+  @let current = summary();
+  @if (current.cost === null) {
+    <div class="finance-empty">
+      <mat-icon class="finance-empty-icon">request_quote</mat-icon>
+      <p class="finance-empty-text">{{ text.NOT_RECORDED }}</p>
+      @if (canEdit()) {
+        <button mat-flat-button type="button" (click)="openForm()">
+          <mat-icon>payments</mat-icon>
+          {{ text.RECORD }}
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="section-header">
+      <h2 class="section-title">{{ text.SECTION_RECORDED }}</h2>
+      @if (canEdit()) {
+        <button mat-stroked-button type="button" (click)="openForm()">
+          <mat-icon>edit</mat-icon>
+          {{ text.EDIT }}
+        </button>
+      }
+    </div>
+    <dl class="detail-summary">
+      <div>
+        <dt>{{ costLabel() }}</dt>
+        <dd>{{ current.cost | money }}</dd>
+      </div>
+      <div>
+        <dt>{{ label.START_DATE }}</dt>
+        <dd>{{ current.depreciationStartDate ? (current.depreciationStartDate | date: dateFormat) : text.NOT_DECLARED }}</dd>
+      </div>
+      <div>
+        <dt>{{ label.MONTHS }}</dt>
+        <dd>{{ current.depreciationMonths ?? text.NOT_DECLARED }}</dd>
+      </div>
+      <div>
+        <dt>{{ label.INVOICE }}</dt>
+        <dd>{{ current.invoiceNumber ?? text.NOT_DECLARED }}</dd>
+      </div>
+      @if (isBatch()) {
+        <div>
+          <dt>{{ label.DEPRECIABLE_UNITS }}</dt>
+          <dd>{{ current.depreciableUnits }}</dd>
+        </div>
+        <div>
+          <dt>{{ label.DEPRECIABLE_COST }}</dt>
+          <dd>{{ current.depreciableCost | money }}</dd>
+        </div>
+      }
+    </dl>
+
+    <div class="section-header">
+      <h2 class="section-title">{{ text.SECTION_DEPRECIATION }}</h2>
+      @if (fullyDepreciated()) {
+        <app-status-chip [label]="text.FULLY_DEPRECIATED" [tone]="tone.MUTED" />
+      }
+    </div>
+    @if (current.depreciation; as depreciation) {
+      <div class="quantity-grid finance-tiles">
+        <div class="quantity-tile quantity-tile-info">
+          <span class="quantity-tile-value">{{ depreciation.monthlyDepreciation | money }}</span>
+          <span class="quantity-tile-label">{{ label.MONTHLY }}</span>
+        </div>
+        <div class="quantity-tile">
+          <span class="quantity-tile-value">
+            {{ depreciation.depreciatedMonths }} / {{ current.depreciationMonths }} {{ text.MONTH_UNIT }}
+          </span>
+          <span class="quantity-tile-label">{{ label.DEPRECIATED }}</span>
+        </div>
+        <div class="quantity-tile quantity-tile-warning">
+          <span class="quantity-tile-value">{{ depreciation.accumulatedDepreciation | money }}</span>
+          <span class="quantity-tile-label">{{ label.ACCUMULATED }}</span>
+        </div>
+        <div class="quantity-tile quantity-tile-success">
+          <span class="quantity-tile-value">{{ depreciation.residualValue | money }}</span>
+          <span class="quantity-tile-label">{{ label.RESIDUAL }}</span>
+        </div>
+      </div>
+      <p class="finance-note">{{ note() }}</p>
+    } @else {
+      <p class="finance-incomplete">
+        <mat-icon>info</mat-icon>
+        <span>{{ text.INCOMPLETE }} - {{ incompleteReason() }}</span>
+      </p>
+    }
+  }
+</section>

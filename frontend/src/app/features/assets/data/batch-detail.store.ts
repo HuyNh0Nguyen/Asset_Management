@@ -1,5 +1,5 @@
 import { inject, Injectable, signal } from "@angular/core";
-import { BatchDetailResponse, CreateBatchRequest, UpdateBatchRequest } from "@api/models";
+import { BatchDetailResponse, CreateBatchRequest, UpdateBatchFinanceRequest, UpdateBatchRequest } from "@api/models";
 import { AssetsService } from "@api/services";
 import { skipErrorToast } from "@core/http/http-context";
 import { finalize, Observable, tap } from "rxjs";
@@ -44,5 +44,10 @@ export class BatchDetailStore {
 
     delete(id: string): Observable<void> {
         return this.api.deleteBatch({ id });
+    }
+
+    updateFinance(id: string, body: UpdateBatchFinanceRequest): Observable<BatchDetailResponse> {
+        return this.api.updateBatchFinance({ id, body }, skipErrorToast())
+            .pipe(tap((batch) => this.batchState.set(batch)));
     }
 }

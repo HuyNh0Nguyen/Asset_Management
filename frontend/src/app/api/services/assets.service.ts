@@ -34,8 +34,12 @@ import { PageResponseAssetListItemResponse } from '../models/page-response-asset
 import { PageResponseBatchGroupResponse } from '../models/page-response-batch-group-response';
 import { updateAsset } from '../fn/assets/update-asset';
 import { UpdateAsset$Params } from '../fn/assets/update-asset';
+import { updateAssetFinance } from '../fn/assets/update-asset-finance';
+import { UpdateAssetFinance$Params } from '../fn/assets/update-asset-finance';
 import { updateBatch } from '../fn/assets/update-batch';
 import { UpdateBatch$Params } from '../fn/assets/update-batch';
+import { updateBatchFinance } from '../fn/assets/update-batch-finance';
+import { UpdateBatchFinance$Params } from '../fn/assets/update-batch-finance';
 
 @Injectable({ providedIn: 'root' })
 export class AssetsService extends BaseService {
@@ -253,6 +257,41 @@ export class AssetsService extends BaseService {
     );
   }
 
+  /** Path part for operation `updateAssetFinance()` */
+  static readonly UpdateAssetFinancePath = '/api/assets/{id}/finance';
+
+  /**
+   * Record or revise the finance group of a serial asset.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `updateAssetFinance()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateAssetFinance$Response(params: UpdateAssetFinance$Params, context?: HttpContext): Observable<StrictHttpResponse<AssetDetailResponse>> {
+    const obs = updateAssetFinance(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Record or revise the finance group of a serial asset.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `updateAssetFinance$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateAssetFinance(params: UpdateAssetFinance$Params, context?: HttpContext): Observable<AssetDetailResponse> {
+    const resp = this.updateAssetFinance$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<AssetDetailResponse>): AssetDetailResponse => r.body)
+    );
+  }
+
   /** Path part for operation `listBatchGroups()` */
   static readonly ListBatchGroupsPath = '/api/batches';
 
@@ -425,6 +464,41 @@ export class AssetsService extends BaseService {
     const resp = this.deleteBatch$Response(params, context);
     return resp.pipe(
       map((r: StrictHttpResponse<void>): void => r.body)
+    );
+  }
+
+  /** Path part for operation `updateBatchFinance()` */
+  static readonly UpdateBatchFinancePath = '/api/batches/{id}/finance';
+
+  /**
+   * Record or revise the finance group of a batch.
+   *
+   *
+   *
+   * This method provides access to the full `HttpResponse`, allowing access to response headers.
+   * To access only the response body, use `updateBatchFinance()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateBatchFinance$Response(params: UpdateBatchFinance$Params, context?: HttpContext): Observable<StrictHttpResponse<BatchDetailResponse>> {
+    const obs = updateBatchFinance(this.http, this.rootUrl, params, context);
+    return obs;
+  }
+
+  /**
+   * Record or revise the finance group of a batch.
+   *
+   *
+   *
+   * This method provides access only to the response body.
+   * To access the full response (for headers, for example), `updateBatchFinance$Response()` instead.
+   *
+   * This method sends `application/json` and handles request body of type `application/json`.
+   */
+  updateBatchFinance(params: UpdateBatchFinance$Params, context?: HttpContext): Observable<BatchDetailResponse> {
+    const resp = this.updateBatchFinance$Response(params, context);
+    return resp.pipe(
+      map((r: StrictHttpResponse<BatchDetailResponse>): BatchDetailResponse => r.body)
     );
   }
 

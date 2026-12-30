@@ -15,7 +15,7 @@ export const ERROR_MESSAGES_VI: Record<ErrorCode, string> = {
     [ErrorCode.ACCOUNT_DISABLED]: 'Tài khoản đã bị vô hiệu hóa, vui lòng liên hệ quản trị viên',
     [ErrorCode.SESSION_EXPIRED]: 'Phiên đăng nhập đã kết thúc, vui lòng đăng nhập lại',
     [ErrorCode.FORBIDDEN]: 'Bạn không có quyền thực hiện thao tác này',
-    [ErrorCode.FIELD_GROUP_FORBIDDEN]: 'Bạn không có quyền sửa nhóm thông tin này',
+    [ErrorCode.FIELD_GROUP_FORBIDDEN]: 'Yêu cầu chạm tới nhóm thông tin bạn không được phép (Kỹ thuật ↔ Tài chính)',
     [ErrorCode.PASSWORD_CHANGE_REQUIRED]: 'Bạn cần đổi mật khẩu trước khi tiếp tục',
     [ErrorCode.ORG_UNIT_OUT_OF_SCOPE]: 'Bạn không có quyền nhập tài sản vào đơn vị này',
 

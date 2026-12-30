@@ -1,5 +1,5 @@
 import { computed, inject, Injectable, signal } from "@angular/core";
-import { AssetTypeResponse, AttributeDefinitionResponse, AttributeUsageResponse, CreateAttributeDefinitionRequest, UpdateAttributeDefinitionRequest } from "@api/models";
+import { AssetTypeResponse, AttributeDefinitionResponse, AttributeUsageResponse, CreateAttributeDefinitionRequest, UpdateAssetTypeFinanceRequest, UpdateAttributeDefinitionRequest } from "@api/models";
 import { CatalogService } from "@api/services";
 import { DISPLAY_ORDER_STEP } from "./catalog-ui";
 import { finalize, forkJoin, map, Observable, tap } from "rxjs";
@@ -70,6 +70,11 @@ export class AssetTypeDetailStore {
 
     reactivateDefinition(attributeId: string): Observable<void> {
         return this.api.reactivateAttributeDefinition({ assetTypeId: this.requireTypeId(), attributeId });
+    }
+
+    // Hộp thoại tự xử lý lỗi theo ô
+    updateFinance(id: string, body: UpdateAssetTypeFinanceRequest): Observable<AssetTypeResponse> {
+        return this.api.updateAssetTypeFinance({ id, body }, skipErrorToast());
     }
 
     private requireTypeId(): string {

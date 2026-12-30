@@ -386,6 +386,44 @@
         "tags" : [ "Catalog" ]
       }
     },
+    "/api/asset-types/{id}/finance" : {
+      "put" : {
+        "operationId" : "updateAssetTypeFinance",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAssetTypeFinanceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssetTypeResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Set the finance parameters of an asset type",
+        "tags" : [ "Catalog" ]
+      }
+    },
     "/api/asset-types/{id}/reactivate" : {
       "post" : {
         "operationId" : "reactivateAssetType",
@@ -473,6 +511,13 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }, {
+          "in" : "query",
+          "name" : "financeRecorded",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
           }
         }, {
           "description" : "Zero-based page index (0..N)",
@@ -655,6 +700,44 @@
         "tags" : [ "Assets" ]
       }
     },
+    "/api/assets/{id}/finance" : {
+      "put" : {
+        "operationId" : "updateAssetFinance",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateAssetFinanceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AssetDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Record or revise the finance group of a serial asset",
+        "tags" : [ "Assets" ]
+      }
+    },
     "/api/auth/change-password" : {
       "post" : {
         "operationId" : "changePassword",
@@ -768,6 +851,13 @@
             "items" : {
               "type" : "string"
             }
+          }
+        }, {
+          "in" : "query",
+          "name" : "financeRecorded",
+          "required" : false,
+          "schema" : {
+            "type" : "boolean"
           }
         }, {
           "description" : "Zero-based page index (0..N)",
@@ -924,6 +1014,44 @@
           }
         },
         "summary" : "Replace technical fields of a batch",
+        "tags" : [ "Assets" ]
+      }
+    },
+    "/api/batches/{id}/finance" : {
+      "put" : {
+        "operationId" : "updateBatchFinance",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "id",
+          "required" : true,
+          "schema" : {
+            "type" : "string",
+            "format" : "uuid"
+          }
+        } ],
+        "requestBody" : {
+          "content" : {
+            "application/json" : {
+              "schema" : {
+                "$ref" : "#/components/schemas/UpdateBatchFinanceRequest"
+              }
+            }
+          },
+          "required" : true
+        },
+        "responses" : {
+          "200" : {
+            "content" : {
+              "application/json" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/BatchDetailResponse"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "summary" : "Record or revise the finance group of a batch",
         "tags" : [ "Assets" ]
       }
     },
@@ -2392,7 +2520,7 @@
       },
       "AssetAction" : {
         "type" : "string",
-        "enum" : [ "EDIT", "DELETE" ]
+        "enum" : [ "EDIT", "DELETE", "EDIT_FINANCE" ]
       },
       "AssetDetailResponse" : {
         "type" : "object",
@@ -2417,6 +2545,9 @@
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "finance" : {
+            "$ref" : "#/components/schemas/AssetFinanceResponse"
           },
           "id" : {
             "type" : "string",
@@ -2454,6 +2585,32 @@
         },
         "required" : [ "allowedActions", "assetType", "attributes", "code", "createdAt", "id", "managingUnit", "name", "serialNumber", "status", "supplier", "updatedAt" ]
       },
+      "AssetFinanceResponse" : {
+        "type" : "object",
+        "description" : "Finance group of an individual asset",
+        "properties" : {
+          "depreciation" : {
+            "$ref" : "#/components/schemas/DepreciationResponse",
+            "description" : "Null when inputs are incomplete"
+          },
+          "depreciationMonths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "depreciationStartDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "invoiceNumber" : {
+            "type" : "string"
+          },
+          "originalCost" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Original cost in whole VND; null = not recorded"
+          }
+        }
+      },
       "AssetListItemResponse" : {
         "type" : "object",
         "properties" : {
@@ -2466,6 +2623,9 @@
           "createdAt" : {
             "type" : "string",
             "format" : "date-time"
+          },
+          "finance" : {
+            "$ref" : "#/components/schemas/AssetFinanceResponse"
           },
           "id" : {
             "type" : "string",
@@ -2519,7 +2679,22 @@
       },
       "AssetTypeAction" : {
         "type" : "string",
-        "enum" : [ "EDIT", "CHANGE_TRACKING_MODE", "DEACTIVATE", "REACTIVATE", "DELETE" ]
+        "enum" : [ "EDIT", "CHANGE_TRACKING_MODE", "DEACTIVATE", "REACTIVATE", "EDIT_FINANCE", "DELETE" ]
+      },
+      "AssetTypeFinanceResponse" : {
+        "type" : "object",
+        "description" : "Finance parameters of an asset type",
+        "properties" : {
+          "defaultDepreciationMonths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "referenceUnitPrice" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Null = type not open for requests"
+          }
+        }
       },
       "AssetTypeRefResponse" : {
         "type" : "object",
@@ -2557,6 +2732,9 @@
           },
           "description" : {
             "type" : "string"
+          },
+          "finance" : {
+            "$ref" : "#/components/schemas/AssetTypeFinanceResponse"
           },
           "id" : {
             "type" : "string",
@@ -2759,7 +2937,7 @@
       },
       "BatchAction" : {
         "type" : "string",
-        "enum" : [ "EDIT", "CHANGE_QUANTITY", "DELETE" ]
+        "enum" : [ "EDIT", "CHANGE_QUANTITY", "DELETE", "EDIT_FINANCE" ]
       },
       "BatchDetailResponse" : {
         "type" : "object",
@@ -2796,6 +2974,9 @@
           "disposedQuantity" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "finance" : {
+            "$ref" : "#/components/schemas/BatchFinanceResponse"
           },
           "id" : {
             "type" : "string",
@@ -2837,6 +3018,43 @@
           }
         },
         "required" : [ "allocatedQuantity", "allowedActions", "assetType", "attributes", "availableQuantity", "code", "createdAt", "disposedQuantity", "id", "maintenanceQuantity", "managingUnit", "name", "quantity", "recalledQuantity", "supplier", "updatedAt" ]
+      },
+      "BatchFinanceResponse" : {
+        "type" : "object",
+        "description" : "Finance group of a single batch",
+        "properties" : {
+          "depreciableCost" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "unitCost × depreciableUnits; null when unitCost is null"
+          },
+          "depreciableUnits" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Quantity minus disposed quantity"
+          },
+          "depreciation" : {
+            "$ref" : "#/components/schemas/DepreciationResponse",
+            "description" : "Null when inputs are incomplete"
+          },
+          "depreciationMonths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "depreciationStartDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "invoiceNumber" : {
+            "type" : "string"
+          },
+          "unitCost" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Unit cost in whole VND; null = not recorded"
+          }
+        },
+        "required" : [ "depreciableUnits" ]
       },
       "BatchGroupResponse" : {
         "type" : "object",
@@ -2911,6 +3129,9 @@
           "disposedQuantity" : {
             "type" : "integer",
             "format" : "int32"
+          },
+          "finance" : {
+            "$ref" : "#/components/schemas/BatchFinanceResponse"
           },
           "id" : {
             "type" : "string",
@@ -3353,6 +3574,29 @@
             }
           }
         }
+      },
+      "DepreciationResponse" : {
+        "type" : "object",
+        "description" : "Straight-line depreciation as of today (or the disposal date)",
+        "properties" : {
+          "accumulatedDepreciation" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "depreciatedMonths" : {
+            "type" : "integer",
+            "format" : "int32"
+          },
+          "monthlyDepreciation" : {
+            "type" : "integer",
+            "format" : "int64"
+          },
+          "residualValue" : {
+            "type" : "integer",
+            "format" : "int64"
+          }
+        },
+        "required" : [ "accumulatedDepreciation", "depreciatedMonths", "monthlyDepreciation", "residualValue" ]
       },
       "EmailProbeRequest" : {
         "type" : "object",
@@ -4152,6 +4396,37 @@
         },
         "required" : [ "unreadCount" ]
       },
+      "UpdateAssetFinanceRequest" : {
+        "type" : "object",
+        "description" : "Replace the whole finance group of an individual asset",
+        "properties" : {
+          "depreciationMonths" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Straight-line depreciation months",
+            "exclusiveMinimum" : 0,
+            "maximum" : 600
+          },
+          "depreciationStartDate" : {
+            "type" : "string",
+            "format" : "date",
+            "description" : "Depreciation start date; empty = depreciation not computable yet"
+          },
+          "invoiceNumber" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "originalCost" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Original cost in whole VND",
+            "maximum" : 1000000000000,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "originalCost" ]
+      },
       "UpdateAssetRequest" : {
         "type" : "object",
         "description" : "Replace technical fields of a serial asset",
@@ -4190,6 +4465,26 @@
           }
         },
         "required" : [ "attributes", "name", "serialNumber", "supplierId" ]
+      },
+      "UpdateAssetTypeFinanceRequest" : {
+        "type" : "object",
+        "description" : "Replace the finance parameters of an asset type",
+        "properties" : {
+          "defaultDepreciationMonths" : {
+            "type" : "integer",
+            "format" : "int32",
+            "description" : "Default depreciation months, suggested when recording asset finance",
+            "exclusiveMinimum" : 0,
+            "maximum" : 600
+          },
+          "referenceUnitPrice" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Reference unit price in whole VND; empty = type not open for requests",
+            "exclusiveMinimum" : 0,
+            "maximum" : 1000000000000
+          }
+        }
       },
       "UpdateAssetTypeRequest" : {
         "type" : "object",
@@ -4249,6 +4544,35 @@
           }
         },
         "required" : [ "dataType", "displayOrder", "label" ]
+      },
+      "UpdateBatchFinanceRequest" : {
+        "type" : "object",
+        "description" : "Replace the whole finance group of a batch",
+        "properties" : {
+          "depreciationMonths" : {
+            "type" : "integer",
+            "format" : "int32",
+            "exclusiveMinimum" : 0,
+            "maximum" : 600
+          },
+          "depreciationStartDate" : {
+            "type" : "string",
+            "format" : "date"
+          },
+          "invoiceNumber" : {
+            "type" : "string",
+            "maxLength" : 100,
+            "minLength" : 0
+          },
+          "unitCost" : {
+            "type" : "integer",
+            "format" : "int64",
+            "description" : "Unit cost in whole VND",
+            "maximum" : 1000000000,
+            "minimum" : 0
+          }
+        },
+        "required" : [ "unitCost" ]
       },
       "UpdateBatchRequest" : {
         "type" : "object",
